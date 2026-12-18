@@ -10,10 +10,19 @@ import {
   createProject,
 } from "../services/ProjectServices";
 
-export const useProjects = () => {
+const PAGE_SIZE = 15;
+
+export const useProjects = (page, search) => {
   return useQuery({
-    queryKey: ["projects"],
-    queryFn: getProjects,
+    queryKey: ["projects", page, search],
+
+    queryFn: () =>
+      getProjects({
+        page,
+        search,
+      }),
+
+    placeholderData: (previousData) => previousData,
   });
 };
 
@@ -23,8 +32,8 @@ export const useCreateProject = () => {
   return useMutation({
     mutationFn: createProject,
 
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
         queryKey: ["projects"],
       });
     },

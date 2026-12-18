@@ -23,8 +23,8 @@ export const useCreateProject = () => {
   return useMutation({
     mutationFn: createProject,
 
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
         queryKey: ["projects"],
       });
     },

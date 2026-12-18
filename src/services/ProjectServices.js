@@ -4,7 +4,8 @@ import api from "../api/AxiosService";
 export const getProjects = async () => {
   const { data } = await api.get("/rest/v1/projects", {
     params: {
-      select: "*",
+      select:
+        "*,project_members(id,member_id,team_members(id,name,role,image))",
       order: "created_at.desc",
     },
   });
@@ -12,8 +13,7 @@ export const getProjects = async () => {
   return data;
 };
 
-export const createProject = async ({ projectData, memberIds }) => {
-
+export const createProject = async ({ projectData, memberIds = [] }) => {
   const { data: project } = await api.post(
     "/rest/v1/projects",
     projectData,
@@ -35,20 +35,20 @@ export const createProject = async ({ projectData, memberIds }) => {
       member_id: memberId,
     }));
 
-    await api.post(
-      "/rest/v1/project_members",
-      assignments,
-      {
-        headers: {
-          Prefer: "return=minimal",
-        },
-      }
-    );
+    if (assignments.length > 0) {
+      await api.post(
+        "/rest/v1/project_members",
+        assignments,
+        {
+          headers: {
+            Prefer: "return=minimal",
+          },
+        }
+      );
+    }
 
     return newProject;
-
   } catch (error) {
-
     await api.delete("/rest/v1/projects", {
       params: {
         id: `eq.${newProject.id}`,

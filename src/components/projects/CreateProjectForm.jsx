@@ -199,7 +199,7 @@ function CreateProjectForm({ onClose }) {
           <button
             type="submit"
             disabled={createProject.isPending || membersLoading || membersError}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg disabled:opacity-50"
+            className="bg-card hover:bg-main text-white px-6 py-3 rounded-lg disabled:opacity-50"
           >
             {createProject.isPending ? "Creating..." : "Create Project"}
           </button>

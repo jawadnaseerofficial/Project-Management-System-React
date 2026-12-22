@@ -38,6 +38,7 @@ function TaskStats() {
             key={item.id}
             className="bg-card rounded-xl border border-gray-500 hover:scale-101 duration-300 shadow-sm p-5"
           >
+            
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-100 font-medium">

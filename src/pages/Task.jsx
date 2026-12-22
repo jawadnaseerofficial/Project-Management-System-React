@@ -14,7 +14,7 @@ function Task() {
       <div className="bg-main min-h-screen w-full">
         <div className="max-w-[1600px] mx-auto px-5 sm:px-8 py-8">
           <TaskHeader view={view} setView={setView} />
-
+          
           <TaskStats />
         </div>
       </div>

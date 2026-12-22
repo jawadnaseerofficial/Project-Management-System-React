@@ -14,7 +14,7 @@ function ProjectManagement() {
         <div className="flex justify-end mb-6">
           <button
             onClick={() => setShowForm(true)}
-            className="font-bold text-white tracking-wider w-[9rem] h-[3rem] bg-blue-600 hover:bg-blue-800 text-[14px] shadow-md border border-blue-800 rounded-xl cursor-pointer"
+            className="font-bold text-white tracking-wider w-[9rem] h-[3rem] bg-purple-600 hover:bg-purple-700 text-[14px] shadow-md border border-purple-700 rounded-xl cursor-pointer"
           >
             New Project
           </button>

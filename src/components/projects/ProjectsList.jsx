@@ -237,7 +237,7 @@ function ProjectsList() {
 
           </div>
 
-          <div className="border-b border-gray-500/40 w-full py-3" />
+          <div className="border-b border-gray-300/40 w-full py-3" />
         </div>
 
         {isLoading ? (
@@ -388,7 +388,7 @@ function ProjectsList() {
 
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-50 gap-y-2 sm:flex-1 sm:justify-center text-[12px] text-gray-300">
+                  <div className="flex flex-wrap items-center gap-x-12 gap-y-2 sm:flex-1 sm:justify-center text-[12px] text-gray-300">
 
                     <div className="flex items-center gap-2">
 

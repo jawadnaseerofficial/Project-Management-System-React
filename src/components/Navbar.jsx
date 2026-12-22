@@ -53,8 +53,8 @@ function Navbar() {
       icon: FolderKanban,
     },
     {
-      name: "Team",
-      path: "/team",
+      name: "Task",
+      path: "/task",
       icon: Users,
     },
   ];

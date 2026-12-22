@@ -1,35 +1,31 @@
 
+import { useState } from "react";
+
 import Navbar from "../components/Navbar";
-import { useTasks } from "../hooks/tasks/useTasks";
+import TaskHeader from "../components/tasks/TaskHeader";
+import TaskStats from "../components/tasks/TaskStats";
 
 function Task() {
-  const {
-    data: tasks,
-    isLoading,
-    isError,
-    error,
-  } = useTasks();
 
-  if (isLoading) {
-    return <h2>Loading tasks...</h2>;
-  }
-
-  if (isError) {
-    return <h2>Error: {error.message}</h2>;
-  }
-
-  console.log("Tasks:", tasks);
+  const [view, setView] = useState("list");
 
   return (
     <>
       <Navbar />
 
-      <div className="bg-main min-h-screen p-6">
-        <h1 className="text-2xl font-bold">
-          Task Management
-        </h1>
+      <div className="bg-main min-h-screen w-full">
 
-        <p>Total Tasks: {tasks.length}</p>
+        <div className="max-w-[1600px] mx-auto px-5 sm:px-8 py-8">
+
+          <TaskHeader
+            view={view}
+            setView={setView}
+          />
+
+          <TaskStats />
+
+        </div>
+
       </div>
     </>
   );

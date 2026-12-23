@@ -1,4 +1,3 @@
-
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,23 +7,27 @@ import { useCreateProject } from "../../hooks/useProjects";
 
 const projectSchema = z
   .object({
-    name: z.string().trim().min(3, "Project name must be at least 3 characters"),
+    name: z
+      .string()
+      .trim()
+      .min(3, "Project name must be at least 3 characters"),
     description: z.string().trim().min(1, "Description is required"),
     start_date: z.string().min(1, "Start date is required"),
     deadline: z.string().min(1, "Deadline is required"),
     status: z.enum(["Not Started", "In Progress", "Completed"]),
     memberIds: z.array(z.number()),
   })
-  .refine(
-    (data) => data.deadline >= data.start_date,
-    {
-      message: "Deadline cannot be before the start date",
-      path: ["deadline"],
-    }
-  );
+  .refine((data) => data.deadline >= data.start_date, {
+    message: "Deadline cannot be before the start date",
+    path: ["deadline"],
+  });
 
 function CreateProjectForm({ onClose }) {
-  const { data: members = [], isLoading: membersLoading, isError: membersError } = useMembers();
+  const {
+    data: members = [],
+    isLoading: membersLoading,
+    isError: membersError,
+  } = useMembers();
   const createProject = useCreateProject();
 
   const {
@@ -157,9 +160,7 @@ function CreateProjectForm({ onClose }) {
         </div>
 
         <div>
-          <label className="block font-medium mb-1">
-            Assign Team Members
-          </label>
+          <label className="block font-medium mb-1">Assign Team Members</label>
 
           {membersLoading ? (
             <p>Loading team members...</p>
@@ -174,7 +175,7 @@ function CreateProjectForm({ onClose }) {
                   isMulti
                   options={memberOptions}
                   value={memberOptions.filter((option) =>
-                    field.value.includes(option.value)
+                    field.value.includes(option.value),
                   )}
                   onChange={(selected) =>
                     field.onChange(selected.map((item) => item.value))

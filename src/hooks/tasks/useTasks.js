@@ -1,10 +1,9 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { getTasks } from "../../services/taskServices";
 
-export const useTasks = () => {
+export const useTasks = (search = "") => {
   return useQuery({
-    queryKey: ["tasks"],
-    queryFn: getTasks,
+    queryKey: ["tasks", search],
+    queryFn: () => getTasks(search),
   });
 };

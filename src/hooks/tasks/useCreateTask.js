@@ -18,7 +18,7 @@ const createTask = async (taskData) => {
       assigned_to.map((memberId) => ({
         task_id: createdTask.id,
         member_id: memberId,
-      })),
+      }))
     );
   }
 
@@ -32,6 +32,7 @@ export const useCreateTask = () => {
     mutationFn: createTask,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["taskStats"] });
     },
   });
 };

@@ -53,6 +53,44 @@ export const getTasks = async ({
   };
 };
 
+export const getTaskStats = async () => {
+  const getCount = async (status = "") => {
+    const response = await api.head("/rest/v1/tasks", {
+      params: {
+        select: "id",
+        ...(status && {
+          status: `eq.${status}`,
+        }),
+      },
+      headers: {
+        Prefer: "count=exact",
+        "Range-Unit": "items",
+        Range: "0-0",
+      },
+    });
+
+    const contentRange = response.headers["content-range"];
+
+    if (!contentRange) {
+      throw new Error("Unable to retrieve task count.");
+    }
+
+    return Number(contentRange.split("/")[1]);
+  };
+
+  const [totalTasks, inProgress, completed] = await Promise.all([
+    getCount(),
+    getCount("In Progress"),
+    getCount("Completed"),
+  ]);
+
+  return {
+    totalTasks,
+    inProgress,
+    completed,
+  };
+};
+
 export const getProjects = async () => {
   const response = await api.get("/rest/v1/projects", {
     params: {

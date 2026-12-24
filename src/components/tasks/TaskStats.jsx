@@ -1,11 +1,14 @@
 import { ClipboardList, Clock, CheckCircle } from "lucide-react";
+import { useTaskStats } from "../../hooks/tasks/useTaskStats";
 
 function TaskStats() {
+  const { data, isLoading, isError } = useTaskStats();
+
   const stats = [
     {
       id: 1,
       title: "Total Tasks",
-      count: 0,
+      count: data?.totalTasks ?? 0,
       icon: ClipboardList,
       color: "text-purple-600",
       bg: "bg-purple-100",
@@ -13,7 +16,7 @@ function TaskStats() {
     {
       id: 2,
       title: "In Progress",
-      count: 0,
+      count: data?.inProgress ?? 0,
       icon: Clock,
       color: "text-orange-600",
       bg: "bg-orange-100",
@@ -21,7 +24,7 @@ function TaskStats() {
     {
       id: 3,
       title: "Completed",
-      count: 0,
+      count: data?.completed ?? 0,
       icon: CheckCircle,
       color: "text-green-600",
       bg: "bg-green-100",
@@ -45,7 +48,7 @@ function TaskStats() {
                 </p>
 
                 <h2 className="text-3xl font-bold text-gray-200 mt-3">
-                  {item.count}
+                  {isLoading ? "..." : isError ? "—" : item.count}
                 </h2>
               </div>
 

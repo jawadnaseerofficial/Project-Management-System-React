@@ -37,6 +37,7 @@ export const useUpdateTask = () => {
     mutationFn: updateTask,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["taskStats"] });
     },
   });
 };

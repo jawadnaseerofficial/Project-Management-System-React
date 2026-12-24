@@ -15,6 +15,8 @@ const actionOptions = [
   { value: "delete", label: "Delete" },
 ];
 
+const styling = "px-5 py-4 font-medium text-white"
+
 function TaskList({ tasks, onEdit, onDelete }) {
   const [selectedTask, setSelectedTask] = useState(null);
 
@@ -33,7 +35,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
   };
 
   return (
-    <div className="bg-card border border-gray-500 rounded-xl shadow-sm mt-6 overflow-hidden">
+    <div className="bg-card border border-gray-500 rounded-xl shadow-sm mt-6 overflow-visible">
       <div className="p-5 border-b border-gray-100">
         <h2 className="text-lg font-semibold text-gray-100">All Tasks</h2>
         <p className="text-sm text-gray-200 mt-1">
@@ -41,16 +43,16 @@ function TaskList({ tasks, onEdit, onDelete }) {
         </p>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-visible">
         <table className="w-full text-left">
-          <thead className="bg-card border-b text-gray-100 text-sm">
+          <thead className="bg-card border-b text-gray-200 text-md">
             <tr>
-              <th className="px-5 py-4 font-medium text-gray-200">Task</th>
-              <th className="px-5 py-4 font-medium">Assigned</th>
-              <th className="px-5 py-4 font-medium">Priority</th>
-              <th className="px-5 py-4 font-medium">Status</th>
-              <th className="px-5 py-4 font-medium">Due Date</th>
-              <th className="px-5 py-4 font-medium">Actions</th>
+              <th className={styling}>Task</th>
+              <th className={styling}>Assigned</th>
+              <th className={styling}>Priority</th>
+              <th className={styling}>Status</th>
+              <th className={styling}>Due Date</th>
+              <th className={styling}>Actions</th>
             </tr>
           </thead>
 
@@ -66,17 +68,17 @@ function TaskList({ tasks, onEdit, onDelete }) {
                   <td className="px-5 py-4">
                     <button
                       onClick={() => setSelectedTask(task)}
-                      className="font-medium text-gray-200 hover:text-purple-400 text-left cursor-pointer"
+                      className="font-medium text-white hover:text-gray-500 text-left cursor-pointer"
                     >
                       {task.title}
                     </button>
 
-                    <p className="text-xs text-gray-300 mt-1">
+                    <p className="text-xs text-white mt-1">
                       {task.description || "No description"}
                     </p>
                   </td>
 
-                  <td className="px-5 py-4 text-sm text-gray-300">
+                  <td className="px-5 py-4 text-sm text-white">
                     {members.length > 0 ? (
                       <div className="flex items-center flex-wrap gap-2">
                         {members.slice(0, 2).map((member) => (
@@ -86,7 +88,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
                         {members.length > 2 && (
                           <button
                             onClick={() => setSelectedTask(task)}
-                            className="text-purple-400 hover:text-purple-300 font-medium cursor-pointer"
+                            className="text-purple-700 hover:text-purple-400 font-medium cursor-pointer"
                           >
                             +{members.length - 2} more
                           </button>
@@ -97,17 +99,17 @@ function TaskList({ tasks, onEdit, onDelete }) {
                     )}
                   </td>
 
-                  <td className="px-5 py-4 text-gray-300">{task.priority}</td>
+                  <td className="px-5 py-4 text-white">{task.priority}</td>
 
-                  <td className="px-5 py-4 text-gray-300">{task.status}</td>
+                  <td className="px-5 py-4 text-white">{task.status}</td>
 
-                  <td className="px-5 py-4 text-sm text-gray-300">
+                  <td className="px-5 py-4 text-sm text-white">
                     {task.due_date
                       ? new Date(task.due_date).toLocaleDateString()
                       : "No deadline"}
                   </td>
 
-                  <td className="px-5 py-4 w-28 bg-card">
+                  <td className="px-5 py-4 w-28 bg-card overflow-visible">
                     <Select
                       options={actionOptions}
                       value={null}

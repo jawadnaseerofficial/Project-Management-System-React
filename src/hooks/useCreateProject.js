@@ -7,7 +7,6 @@ export const useCreateProject = () => {
 
   return useMutation({
     mutationFn: createProject,
-
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["projects"],

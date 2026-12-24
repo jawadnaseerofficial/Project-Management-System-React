@@ -15,7 +15,7 @@ const actionOptions = [
   { value: "delete", label: "Delete" },
 ];
 
-const styling = "px-5 py-4 font-medium text-white"
+const styling = "px-5 py-4 font-medium text-white";
 
 function TaskList({ tasks, onEdit, onDelete }) {
   const [selectedTask, setSelectedTask] = useState(null);

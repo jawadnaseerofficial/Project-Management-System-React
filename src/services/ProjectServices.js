@@ -19,20 +19,17 @@ export const getProjects = async ({ page = 0, search = "" }) => {
           }
         : {}),
     },
-
     headers: {
       Prefer: "count=exact",
     },
   });
 
   const contentRange = headers["content-range"];
-  const total = contentRange
-    ? Number(contentRange.split("/")[1])
-    : 0;
+  const total = contentRange ? Number(contentRange.split("/")[1]) : 0;
 
   return {
     projects: data,
-    total,
+    total: Number.isNaN(total) ? 0 : total,
   };
 };
 
@@ -55,31 +52,25 @@ export const createProject = async ({
   projectData,
   memberIds = [],
 }) => {
-  const { data: project } = await api.post(
-    "/rest/v1/projects",
-    projectData,
-    {
-      params: {
-        select: "*",
-      },
-      headers: {
-        Prefer: "return=representation",
-      },
-    }
-  );
+  const { data } = await api.post("/rest/v1/projects", projectData, {
+    params: {
+      select: "*",
+    },
+    headers: {
+      Prefer: "return=representation",
+    },
+  });
 
-  const newProject = project[0];
+  const newProject = data[0];
 
   try {
-    const assignments = memberIds.map((memberId) => ({
-      project_id: newProject.id,
-      member_id: memberId,
-    }));
-
-    if (assignments.length > 0) {
+    if (memberIds.length > 0) {
       await api.post(
         "/rest/v1/project_members",
-        assignments,
+        memberIds.map((memberId) => ({
+          project_id: newProject.id,
+          member_id: memberId,
+        })),
         {
           headers: {
             Prefer: "return=minimal",
@@ -98,4 +89,56 @@ export const createProject = async ({
 
     throw error;
   }
+};
+
+export const updateProject = async ({
+  projectId,
+  projectData,
+  memberIds = [],
+}) => {
+  const { data } = await api.patch(
+    `/rest/v1/projects?id=eq.${projectId}`,
+    projectData,
+    {
+      params: {
+        select: "*",
+      },
+      headers: {
+        Prefer: "return=representation",
+      },
+    }
+  );
+
+  await api.delete("/rest/v1/project_members", {
+    params: {
+      project_id: `eq.${projectId}`,
+    },
+  });
+
+  if (memberIds.length > 0) {
+    await api.post(
+      "/rest/v1/project_members",
+      memberIds.map((memberId) => ({
+        project_id: projectId,
+        member_id: memberId,
+      })),
+      {
+        headers: {
+          Prefer: "return=minimal",
+        },
+      }
+    );
+  }
+
+  return data[0];
+};
+
+export const deleteProject = async (projectId) => {
+  await api.delete("/rest/v1/projects", {
+    params: {
+      id: `eq.${projectId}`,
+    },
+  });
+
+  return projectId;
 };

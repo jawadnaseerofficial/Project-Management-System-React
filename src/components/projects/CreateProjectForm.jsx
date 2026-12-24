@@ -1,9 +1,17 @@
+
 import { useForm, Controller } from "react-hook-form";
+import { useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Select from "react-select";
 import { useMembers } from "../../hooks/useMembers";
-import { useCreateProject } from "../../hooks/useProjects";
+import { useCreateProject } from "../../hooks/useCreateProject";
+
+const getToday = () => {
+  const today = new Date();
+
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+};
 
 const projectSchema = z
   .object({
@@ -12,8 +20,18 @@ const projectSchema = z
       .trim()
       .min(3, "Project name must be at least 3 characters"),
     description: z.string().trim().min(1, "Description is required"),
-    start_date: z.string().min(1, "Start date is required"),
-    deadline: z.string().min(1, "Deadline is required"),
+    start_date: z
+      .string()
+      .min(1, "Start date is required")
+      .refine((date) => date >= getToday(), {
+        message: "Start date cannot be in the past",
+      }),
+    deadline: z
+      .string()
+      .min(1, "Deadline is required")
+      .refine((date) => date >= getToday(), {
+        message: "Deadline cannot be in the past",
+      }),
     status: z.enum(["Not Started", "In Progress", "Completed"]),
     memberIds: z.array(z.number()),
   })
@@ -23,11 +41,14 @@ const projectSchema = z
   });
 
 function CreateProjectForm({ onClose }) {
+  const [today] = useState(getToday);
+
   const {
     data: members = [],
     isLoading: membersLoading,
     isError: membersError,
   } = useMembers();
+
   const createProject = useCreateProject();
 
   const {
@@ -35,6 +56,7 @@ function CreateProjectForm({ onClose }) {
     handleSubmit,
     control,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(projectSchema),
@@ -47,6 +69,8 @@ function CreateProjectForm({ onClose }) {
       memberIds: [],
     },
   });
+
+  const startDate = watch("start_date");
 
   const memberOptions = members.map((member) => ({
     value: member.id,
@@ -120,6 +144,7 @@ function CreateProjectForm({ onClose }) {
             <input
               {...register("start_date")}
               type="date"
+              min={today}
               className="w-full border rounded-lg p-3"
             />
             {errors.start_date && (
@@ -134,6 +159,7 @@ function CreateProjectForm({ onClose }) {
             <input
               {...register("deadline")}
               type="date"
+              min={startDate && startDate > today ? startDate : today}
               className="w-full border rounded-lg p-3"
             />
             {errors.deadline && (
@@ -175,10 +201,12 @@ function CreateProjectForm({ onClose }) {
                   isMulti
                   options={memberOptions}
                   value={memberOptions.filter((option) =>
-                    field.value.includes(option.value),
+                    field.value.includes(option.value)
                   )}
                   onChange={(selected) =>
-                    field.onChange(selected.map((item) => item.value))
+                    field.onChange(
+                      selected ? selected.map((item) => item.value) : []
+                    )
                   }
                   placeholder="Select team members..."
                   isClearable

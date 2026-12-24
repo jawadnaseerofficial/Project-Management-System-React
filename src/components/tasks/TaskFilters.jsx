@@ -1,8 +1,9 @@
-
 import SearchInput from "../reusable/SearchInput";
 import { Filter } from "lucide-react";
+import { useTeamMembers } from "../../hooks/tasks/useTeamMembers";
 
-const propertiesss = "border border-gray-300 text-white focus:text-gray-600 rounded-lg px-4 py-2.5 text-sm"
+const propertiesss =
+  "border border-gray-300 text-white focus:text-gray-600 rounded-lg px-4 py-2.5 text-sm";
 
 function TaskFilters({
   search,
@@ -14,6 +15,8 @@ function TaskFilters({
   assignee,
   setAssignee,
 }) {
+  const { data: teamMembers = [] } = useTeamMembers();
+
   return (
     <div className="bg-card border border-gray-500 rounded-xl p-4 mt-6 shadow-sm">
       <div className="flex items-center gap-2 mb-4">
@@ -59,6 +62,12 @@ function TaskFilters({
           className={propertiesss}
         >
           <option value="">All Members</option>
+
+          {teamMembers.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
         </select>
       </div>
     </div>

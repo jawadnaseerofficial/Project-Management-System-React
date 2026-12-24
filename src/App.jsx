@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Navbar from './components/Navbar';
 import ProjectManagement from './pages/ProjectManagement';
 import Task from './pages/Task';
+import Team from './pages/Team';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -24,6 +25,7 @@ function App() {
           <Route path="/Navbar" element={<Navbar />} />
           <Route path="/ProjectManagement" element={<ProjectManagement />} />
           <Route path="/Task" element={<Task />} />
+          <Route path="/Team" element={<Team/>} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

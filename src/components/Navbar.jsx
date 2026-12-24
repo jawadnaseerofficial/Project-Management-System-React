@@ -10,6 +10,7 @@ import {
   FolderKanban,
   Users,
   LogOut,
+  UserGroup,
 } from "lucide-react";
 
 import { logout } from "../api/AuthServices";
@@ -56,6 +57,11 @@ function Navbar() {
       name: "Task",
       path: "/task",
       icon: Users,
+    },
+    {
+      name:"Team",
+      path:"/team",
+      icon: UserGroup,
     },
   ];
 

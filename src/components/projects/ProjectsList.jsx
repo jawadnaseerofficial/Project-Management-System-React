@@ -472,7 +472,7 @@ function ProjectsList() {
                       onChange={(option) =>
                         option && handleAction(option.value, project)
                       }
-                      placeholder="Actions"
+                      placeholder="Edit"
                       isSearchable={false}
                       isClearable={false}
                       styles={actionSelectStyles}

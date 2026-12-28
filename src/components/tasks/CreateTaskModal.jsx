@@ -1,4 +1,3 @@
-
 import Select from "react-select";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +18,7 @@ function CreateTaskModal({ onClose }) {
     register,
     control,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(taskSchema),
@@ -42,11 +42,16 @@ function CreateTaskModal({ onClose }) {
   };
 
   const today = new Date().toLocaleDateString("en-CA");
+  const dueDateValue = watch("due_date");
+
+  const formattedDueDate = dueDateValue
+    ? dueDateValue.split("-").reverse().join("/")
+    : "";
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-main p-6 rounded-xl w-full max-w-lg">
-        <h2 className="text-xl font-semibold text-white mb-5">Create Task</h2>
+      <div className="bg-white p-6 rounded-xl w-full max-w-lg">
+        <h2 className="text-xl font-semibold mb-5">Create Task</h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
@@ -54,7 +59,7 @@ function CreateTaskModal({ onClose }) {
               type="text"
               placeholder="Task Title"
               {...register("title")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-white"
+              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent"
             />
             {errors.title && (
               <p className="text-red-400 text-sm mt-1">
@@ -68,7 +73,7 @@ function CreateTaskModal({ onClose }) {
               placeholder="Description"
               rows="3"
               {...register("description")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-white"
+              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-black"
             />
             {errors.description && (
               <p className="text-red-400 text-sm mt-1">
@@ -83,6 +88,9 @@ function CreateTaskModal({ onClose }) {
               control={control}
               render={({ field }) => (
                 <Select
+                  components={{
+                    IndicatorSeparator: () => null,
+                  }}
                   options={projects.map((project) => ({
                     value: project.id,
                     label: project.name,
@@ -117,6 +125,9 @@ function CreateTaskModal({ onClose }) {
               control={control}
               render={({ field }) => (
                 <Select
+                  components={{
+                    IndicatorSeparator: () => null,
+                  }}
                   options={teamMembers.map((member) => ({
                     value: member.id,
                     label: member.name,
@@ -136,7 +147,9 @@ function CreateTaskModal({ onClose }) {
                       label: member.name,
                     }))}
                   onChange={(options) =>
-                    field.onChange(options ? options.map((option) => option.value) : [])
+                    field.onChange(
+                      options ? options.map((option) => option.value) : []
+                    )
                   }
                 />
               )}
@@ -146,7 +159,7 @@ function CreateTaskModal({ onClose }) {
           <div>
             <select
               {...register("priority")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-100 focus:text-gray-600"
+              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-500 "
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -157,7 +170,7 @@ function CreateTaskModal({ onClose }) {
           <div>
             <select
               {...register("status")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-white focus:text-gray-600"
+              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-500"
             >
               <option value="To Do">To Do</option>
               <option value="In Progress">In Progress</option>
@@ -166,12 +179,18 @@ function CreateTaskModal({ onClose }) {
           </div>
 
           <div>
-            <input
-              type="date"
-              min={today}
-              {...register("due_date")}
-              className="w-full p-3 rounded-lg border border-gray-300 text-white"
-            />
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-500">
+                {formattedDueDate || "dd/mm/yyyy"}
+              </span>
+              <input
+                type="date"
+                min={today}
+                {...register("due_date")}
+                onClick={(e) => e.currentTarget.showPicker?.()}
+                className="w-full p-3 rounded-lg border border-gray-300 text-transparent bg-transparent cursor-pointer"
+              />
+            </div>
             {errors.due_date && (
               <p className="text-red-400 text-sm mt-1">
                 {errors.due_date.message}
@@ -189,7 +208,7 @@ function CreateTaskModal({ onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-card rounded-lg border border-gray-600 hover:bg-hoverr hover:text-gray-600 text-white cursor-pointer"
+              className="px-4 py-2 bg-main rounded-lg border border-gray-600 hover:bg-navigation text-white cursor-pointer"
             >
               Cancel
             </button>

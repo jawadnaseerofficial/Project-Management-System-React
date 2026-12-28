@@ -1,4 +1,3 @@
-
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
 import { z } from "zod";
@@ -71,6 +70,14 @@ function CreateProjectForm({ onClose }) {
   });
 
   const startDate = watch("start_date");
+  const deadline = watch("deadline");
+
+  const formattedStartDate = startDate
+    ? startDate.split("-").reverse().join("/")
+    : "";
+  const formattedDeadline = deadline
+    ? deadline.split("-").reverse().join("/")
+    : "";
 
   const memberOptions = members.map((member) => ({
     value: member.id,
@@ -141,12 +148,18 @@ function CreateProjectForm({ onClose }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block font-medium mb-1">Start Date</label>
-            <input
-              {...register("start_date")}
-              type="date"
-              min={today}
-              className="w-full border rounded-lg p-3"
-            />
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-900">
+                {formattedStartDate || "dd/mm/yyyy"}
+              </span>
+              <input
+                {...register("start_date")}
+                type="date"
+                min={today}
+                onClick={(e) => e.currentTarget.showPicker?.()}
+                className="w-full border border-gray-500 rounded-lg p-3 text-transparent bg-transparent cursor-pointer"
+              />
+            </div>
             {errors.start_date && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.start_date.message}
@@ -156,12 +169,18 @@ function CreateProjectForm({ onClose }) {
 
           <div>
             <label className="block font-medium mb-1">Deadline</label>
-            <input
-              {...register("deadline")}
-              type="date"
-              min={startDate && startDate > today ? startDate : today}
-              className="w-full border rounded-lg p-3"
-            />
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-900">
+                {formattedDeadline || "dd/mm/yyyy"}
+              </span>
+              <input
+                {...register("deadline")}
+                type="date"
+                min={startDate && startDate > today ? startDate : today}
+                onClick={(e) => e.currentTarget.showPicker?.()}
+                className="w-full border rounded-lg p-3 text-transparent bg-transparent border-gray-500 cursor-pointer"
+              />
+            </div>
             {errors.deadline && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.deadline.message}

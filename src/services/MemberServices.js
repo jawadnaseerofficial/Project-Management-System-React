@@ -1,14 +1,17 @@
 import api from "../api/AxiosService";
 
-export const getMembers = async () => {
+export const getMembers = async (search = "") => {
   try {
     const { data } = await api.get("/rest/v1/team_members", {
       params: {
         select: "*",
+        ...(search.trim()
+          ? {
+              or: `(name.ilike.*${search.trim()}*,role.ilike.*${search.trim()}*)`,
+            }
+          : {}),
       },
     });
-
-    console.log("Members:", data);
 
     return data;
   } catch (error) {

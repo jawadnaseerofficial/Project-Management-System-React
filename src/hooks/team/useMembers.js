@@ -1,9 +1,10 @@
 import {useQuery} from "@tanstack/react-query";
 import {getMembers} from "../../services/MemberServices";
 
-export const useMembers = () => {
+
+export const useMembers = (search = "") => {
     return useQuery ({
-        queryKey: ["members"],
-        queryFn: getMembers ,
+        queryKey: ["members", search],
+        queryFn: () => getMembers(search),
     });
 };

@@ -21,3 +21,13 @@ export const getMembers = async (search = "") => {
     throw error;
   }
 };
+
+export const deleteMember = async (memberId) => {
+  const response = await api.delete("/rest/v1/team_members", {
+    params: {
+      id: `eq.${memberId}`,
+    },
+  });
+
+  return response.data;
+};

@@ -1,7 +1,12 @@
 
 import { UserPlus } from "lucide-react";
 
-function MemberDetailsModal({ member, onClose, onAssign }) {
+function MemberDetailsModal({
+  member,
+  onClose,
+  onAssign,
+  showAssign = true,
+}) {
   if (!member) return null;
 
   return (
@@ -60,13 +65,15 @@ function MemberDetailsModal({ member, onClose, onAssign }) {
           </div>
         </div>
 
-        <button
-          onClick={onAssign}
-          className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg mt-7 transition flex items-center justify-center gap-2"
-        >
-          <UserPlus size={19} />
-          Assign Projects & Tasks
-        </button>
+        {showAssign && (
+          <button
+            onClick={onAssign}
+            className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg mt-7 transition flex items-center justify-center gap-2"
+          >
+            <UserPlus size={19} />
+            Assign Projects & Tasks
+          </button>
+        )}
 
         <button
           onClick={onClose}

@@ -7,12 +7,15 @@ import MemberSearch from "../components/team/MemberSearch";
 import AssignWorkButton from "../components/team/AssignWorkButton";
 import AssignWorkModal from "../components/team/AssignWorkModal";
 import MemberDetailsModal from "../components/team/MemberDetailsModal";
+import AddMemberButton from "../components/team/AddMemberButton";
+import AddMemberModal from "../components/team/AddMemberModal";
 
 function Team() {
   const [selectedMember, setSelectedMember] = useState(null);
   const [assignmentMember, setAssignmentMember] = useState(null);
   const [search, setSearch] = useState("");
   const [assignmentOpen, setAssignmentOpen] = useState(false);
+  const [addMemberOpen, setAddMemberOpen] = useState(false);
 
   const debouncedSearch = useDebounce(search, 1000);
 
@@ -44,7 +47,15 @@ function Team() {
             Team Members
           </h1>
 
-          <AssignWorkButton onClick={() => openAssignment()} />
+          <div className="flex flex-wrap gap-3">
+            <AddMemberButton
+              onClick={() => setAddMemberOpen(true)}
+            />
+
+            <AssignWorkButton
+              onClick={() => openAssignment()}
+            />
+          </div>
         </div>
 
         <div className="mb-10 flex justify-center">
@@ -115,6 +126,11 @@ function Team() {
         onClose={closeAssignment}
         member={assignmentMember}
         members={members || []}
+      />
+
+      <AddMemberModal
+        isOpen={addMemberOpen}
+        onClose={() => setAddMemberOpen(false)}
       />
     </section>
   );

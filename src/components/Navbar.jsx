@@ -118,7 +118,7 @@ function Navbar() {
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="flex items-center gap-2 sm:gap-3 p-1 rounded-full hover:bg-hoverr transition"
+                className="flex items-center gap-2 sm:gap-3 p-1 rounded-full hover:bg-main transition"
                 aria-label="Open profile menu"
                 aria-expanded={profileOpen}
               >

@@ -31,3 +31,28 @@ export const deleteMember = async (memberId) => {
 
   return response.data;
 };
+
+export const createMember = async (memberData) => {
+  const { data } = await api.post("/rest/v1/team_members", memberData);
+
+  return data;
+};
+
+export const uploadMemberImage = async (file) => {
+  const filePath = `${crypto.randomUUID()}-${file.name.replace(/\s+/g, "-")}`;
+
+  await api.post(
+    `/storage/v1/object/team-member-images/${encodeURIComponent(filePath)}`,
+    file,
+    {
+      headers: {
+        "Content-Type": file.type,
+        "x-upsert": "false",
+      },
+    },
+  );
+
+  const API_URL = import.meta.env.VITE_API_URL;
+
+  return `${API_URL.replace(/\/$/, "")}/storage/v1/object/public/team-member-images/${encodeURIComponent(filePath)}`;
+};

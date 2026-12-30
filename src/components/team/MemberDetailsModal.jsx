@@ -127,7 +127,7 @@ function MemberDetailsModal({
       </div>
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-4">
           <div className="bg-card text-white w-full max-w-md rounded-xl border border-gray-600 shadow-xl p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center">

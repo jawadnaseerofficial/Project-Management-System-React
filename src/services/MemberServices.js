@@ -1,3 +1,4 @@
+
 import api from "../api/AxiosService";
 
 export const getMembers = async (search = "") => {
@@ -33,7 +34,10 @@ export const deleteMember = async (memberId) => {
 };
 
 export const createMember = async (memberData) => {
-  const { data } = await api.post("/rest/v1/team_members", memberData);
+  const { data } = await api.post(
+    "/rest/v1/team_members",
+    memberData
+  );
 
   return data;
 };
@@ -49,10 +53,24 @@ export const uploadMemberImage = async (file) => {
         "Content-Type": file.type,
         "x-upsert": "false",
       },
-    },
+    }
   );
 
   const API_URL = import.meta.env.VITE_API_URL;
 
   return `${API_URL.replace(/\/$/, "")}/storage/v1/object/public/team-member-images/${encodeURIComponent(filePath)}`;
+};
+
+export const updateMember = async ({ memberId, memberData }) => {
+  const { data } = await api.patch(
+    "/rest/v1/team_members",
+    memberData,
+    {
+      params: {
+        id: `eq.${memberId}`,
+      },
+    }
+  );
+
+  return data;
 };

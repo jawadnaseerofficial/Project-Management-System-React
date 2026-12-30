@@ -9,9 +9,11 @@ import AssignWorkModal from "../components/team/AssignWorkModal";
 import MemberDetailsModal from "../components/team/MemberDetailsModal";
 import AddMemberButton from "../components/team/AddMemberButton";
 import AddMemberModal from "../components/team/AddMemberModal";
+import EditMemberModal from "../components/team/EditMemberModal";
 
 function Team() {
   const [selectedMember, setSelectedMember] = useState(null);
+  const [editingMember, setEditingMember] = useState(null);
   const [assignmentMember, setAssignmentMember] = useState(null);
   const [search, setSearch] = useState("");
   const [assignmentOpen, setAssignmentOpen] = useState(false);
@@ -35,6 +37,15 @@ function Team() {
   const closeAssignment = () => {
     setAssignmentOpen(false);
     setAssignmentMember(null);
+  };
+
+  const openEditModal = () => {
+    setEditingMember(selectedMember);
+    setSelectedMember(null);
+  };
+
+  const closeEditModal = () => {
+    setEditingMember(null);
   };
 
   return (
@@ -119,6 +130,12 @@ function Team() {
         member={selectedMember}
         onClose={() => setSelectedMember(null)}
         onAssign={() => openAssignment(selectedMember)}
+        onEdit={openEditModal}
+      />
+
+      <EditMemberModal
+        member={editingMember}
+        onClose={closeEditModal}
       />
 
       <AssignWorkModal

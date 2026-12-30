@@ -1,7 +1,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import AsyncSelect from "react-select/async";
-import Select from "react-select";
 import {
   FolderKanban,
   CalendarDays,
@@ -13,9 +12,8 @@ import {
   ChevronRight,
   Search,
   X,
-  Eye,
-  Pencil,
   Trash2,
+  Menu,
 } from "lucide-react";
 
 import { useProjects } from "../../hooks/useProjects";
@@ -26,20 +24,19 @@ import EditProjectForm from "./EditProjectForm";
 
 const PAGE_SIZE = 15;
 
-const actionOptions = [
-  { value: "view", label: "View" },
-  { value: "edit", label: "Edit" },
-  { value: "delete", label: "Delete" },
-];
+const gridColumns =
+  "grid grid-cols-[minmax(220px,2fr)_minmax(130px,1fr)_minmax(130px,1fr)_minmax(120px,1fr)_minmax(110px,1fr)_48px] items-center gap-4";
 
 function ProjectsList() {
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
   const [activeProject, setActiveProject] = useState(null);
   const [modalType, setModalType] = useState("");
+  const [openActionId, setOpenActionId] = useState(null);
 
   const searchTimer = useRef(null);
   const pendingSearch = useRef(null);
+  const actionMenuRef = useRef(null);
 
   const { data, isLoading, isFetching, isError, error } = useProjects(
     page,
@@ -56,6 +53,23 @@ function ProjectsList() {
     return () => {
       clearTimeout(searchTimer.current);
       pendingSearch.current?.([]);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        actionMenuRef.current &&
+        !actionMenuRef.current.contains(event.target)
+      ) {
+        setOpenActionId(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
@@ -114,6 +128,7 @@ function ProjectsList() {
   };
 
   const handleAction = (action, project) => {
+    setOpenActionId(null);
     setActiveProject(project);
 
     if (action === "view") {
@@ -162,65 +177,9 @@ function ProjectsList() {
     }
   };
 
-  const actionSelectStyles = {
-    control: (base) => ({
-      ...base,
-      backgroundColor: "var(--color-card, #1f2937)",
-      borderColor: "#6b7280",
-      borderRadius: "9px",
-      minHeight: "36px",
-      width: "115px",
-      boxShadow: "none",
-      cursor: "pointer",
-      "&:hover": {
-        borderColor: "#a78bfa",
-      },
-    }),
-    valueContainer: (base) => ({
-      ...base,
-      padding: "0 8px",
-    }),
-    placeholder: (base) => ({
-      ...base,
-      color: "#d1d5db",
-      fontSize: "12px",
-      margin: 0,
-    }),
-    menu: (base) => ({
-      ...base,
-      backgroundColor: "#1f2937",
-      border: "1px solid #4b5563",
-      borderRadius: "9px",
-      overflow: "hidden",
-      zIndex: 80,
-    }),
-    menuList: (base) => ({
-      ...base,
-      padding: "4px",
-    }),
-    option: (base, state) => ({
-      ...base,
-      backgroundColor: state.isFocused ? "#374151" : "#1f2937",
-      color: state.data.value === "delete" ? "#f87171" : "white",
-      fontSize: "13px",
-      borderRadius: "6px",
-      cursor: "pointer",
-      padding: "10px 12px",
-    }),
-    indicatorSeparator: () => ({
-      display: "none",
-    }),
-    dropdownIndicator: () => ({
-      display: "none",
-    }),
-    input: (base) => ({
-      ...base,
-      color: "white",
-    }),
-  };
-
   return (
     <div className="w-full mt-8">
+      {/* Search */}
       <div className="flex flex-col sm:flex-row justify-center items-center gap-3 p-6">
         <div className="w-full sm:max-w-md relative">
           <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-gray-400">
@@ -324,11 +283,14 @@ function ProjectsList() {
         )}
       </div>
 
+      {/* Projects table container */}
       <div className="bg-card w-full min-h-[30rem] h-auto mx-auto px-4 sm:px-6 text-white overflow-hidden rounded-2xl border hover:border-gray-300 border-gray-400 hover:scale-[1.005] duration-200">
+        {/* Header */}
         <div>
           <div className="flex items-center gap-2 mt-5">
             <FolderKanban size={28} className="text-hoverr" />
             <h2 className="font-semibold text-[18px]">Projects</h2>
+
             <span className="ml-auto text-sm text-gray-300">
               {totalProjects} Projects
             </span>
@@ -337,6 +299,7 @@ function ProjectsList() {
           <div className="border-b border-gray-300/40 w-full py-3" />
         </div>
 
+        {/* Loading */}
         {isLoading ? (
           <div className="w-full min-h-[350px] flex flex-col items-center justify-center gap-4">
             <div className="w-10 h-10 border-4 border-gray-500/30 border-t-blue-500 rounded-full animate-spin" />
@@ -347,6 +310,7 @@ function ProjectsList() {
             <p className="text-red-400 font-semibold">
               Unable to load projects
             </p>
+
             <p className="text-gray-400 text-sm text-center">
               {error.message}
             </p>
@@ -354,14 +318,17 @@ function ProjectsList() {
         ) : projects.length === 0 ? (
           <div className="w-full min-h-[350px] flex flex-col items-center justify-center gap-3">
             <FolderKanban size={35} className="text-gray-500" />
+
             <h3 className="font-semibold">
               {search ? "No Matching Projects" : "No Projects Yet"}
             </h3>
+
             <p className="text-gray-400 text-sm text-center">
               {search
                 ? "Try searching for another project."
                 : "Create your first project to see it here."}
             </p>
+
             {search && (
               <button
                 onClick={clearSearch}
@@ -372,150 +339,178 @@ function ProjectsList() {
             )}
           </div>
         ) : (
-          <div className="w-full mt-4 pb-4">
-            {projects.map((project) => {
-              const members = project.project_members || [];
+          /* Projects rows */
+          <div className="w-full mt-4 pb-4 overflow-x-auto">
+            <div className="min-w-[1050px]">
+              {/* Table column names */}
+              <div
+                className={`${gridColumns} px-2 py-3 border-b border-white/20 text-[11px] uppercase tracking-wider font-semibold text-gray-400`}
+              >
+                <div>Name</div>
+                <div className="text-center">Start Date</div>
+                <div className="text-center">End Date</div>
+                <div className="text-center">Status</div>
+                <div className="text-center">Members</div>
+                <div className="text-center">Actions</div>
+              </div>
 
-              const assignedMembers = members
-                .map((assignment) => assignment.team_members)
-                .filter(Boolean);
+              {projects.map((project) => {
+                const members = project.project_members || [];
 
-              return (
-                <div
-                  key={project.id}
-                  className="flex flex-col sm:flex-row sm:items-center gap-3 w-full min-w-0 px-2 py-4 rounded-sm hover:bg-[hsl(137.8_8.7%_61.4%)] duration-200 border-b border-white/10"
-                >
-                  <div className="flex items-center gap-3 min-w-0 sm:w-[30%] sm:shrink-0">
-                    <div className="shrink-0">
-                      {assignedMembers.length > 0 ? (
-                        <div className="flex items-center -space-x-3">
-                          {assignedMembers.slice(0, 3).map((member) => (
-                            <div
-                              key={member.id}
-                              title={member.name}
-                              className="w-10 h-10 rounded-full border-2 border-gray-300 overflow-hidden bg-blue-500/20 flex items-center justify-center"
-                            >
-                              {member.image ? (
-                                <img
-                                  src={member.image}
-                                  alt={member.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                <span className="text-blue-400 font-semibold">
-                                  {member.name?.charAt(0)?.toUpperCase()}
-                                </span>
-                              )}
-                            </div>
-                          ))}
+                const assignedMembers = members
+                  .map((assignment) => assignment.team_members)
+                  .filter(Boolean);
 
-                          {assignedMembers.length > 3 && (
-                            <div className="w-10 h-10 rounded-full border-2 border-gray-900 bg-gray-700 flex items-center justify-center text-xs font-semibold text-white">
-                              +{assignedMembers.length - 3}
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-blue-500/15 text-blue-400 flex items-center justify-center">
-                          <FolderKanban size={22} />
-                        </div>
-                      )}
+                return (
+                  <div
+                    key={project.id}
+                    className={`${gridColumns} min-h-[76px] px-2 py-3 rounded-sm hover:bg-[hsl(137.8_8.7%_61.4%)] duration-200 border-b border-white/10`}
+                  >
+                    {/* Name and member avatars */}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="shrink-0">
+                        {assignedMembers.length > 0 ? (
+                          <div className="flex items-center -space-x-3">
+                            {assignedMembers.slice(0, 3).map((member) => (
+                              <div
+                                key={member.id}
+                                title={member.name}
+                                className="w-10 h-10 rounded-full border-2 border-gray-300 overflow-hidden bg-blue-500/20 flex items-center justify-center"
+                              >
+                                {member.image ? (
+                                  <img
+                                    src={member.image}
+                                    alt={member.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-blue-400 font-semibold">
+                                    {member.name?.charAt(0)?.toUpperCase()}
+                                  </span>
+                                )}
+                              </div>
+                            ))}
+
+                            {assignedMembers.length > 3 && (
+                              <div className="w-10 h-10 rounded-full border-2 border-gray-900 bg-gray-700 flex items-center justify-center text-xs font-semibold text-white">
+                                +{assignedMembers.length - 3}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                            <FolderKanban size={22} />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <h2 className="text-[14px] font-bold truncate">
+                          {project.name}
+                        </h2>
+                      </div>
                     </div>
 
-                    <div className="min-w-0">
-                      <h2 className="text-[14px] font-bold truncate">
-                        {project.name}
-                      </h2>
-                      <p className="text-[12px] text-gray-300 line-clamp-2">
-                        {project.description || "No description provided"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 sm:flex-1 sm:min-w-0 sm:justify-center text-[12px] text-gray-300">
-                    <div className="flex items-center gap-2 whitespace-nowrap">
+                    {/* Start date */}
+                    <div className="flex items-center justify-center gap-2 text-[12px] text-gray-300 whitespace-nowrap">
                       <CalendarDays size={15} />
                       <span>{formatDate(project.start_date)}</span>
                     </div>
 
-                    <div className="flex items-center gap-2 whitespace-nowrap">
+                    {/* End date */}
+                    <div className="flex items-center justify-center gap-2 text-[12px] text-gray-300 whitespace-nowrap">
                       <CalendarClock size={15} />
                       <span>{formatDate(project.deadline)}</span>
                     </div>
-                  </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-3 sm:w-[28%] sm:shrink-0">
-                    <div className="flex items-center gap-2 min-w-0">
+                    {/* Status */}
+                    <div className="flex items-center justify-center gap-2 min-w-0">
                       {project.status === "Completed" ? (
-                        <CircleCheck size={16} className="text-emerald-400 shrink-0" />
+                        <CircleCheck
+                          size={16}
+                          className="text-emerald-400 shrink-0"
+                        />
                       ) : (
-                        <Clock3 size={16} className="text-blue-400 shrink-0" />
+                        <Clock3
+                          size={16}
+                          className="text-blue-400 shrink-0"
+                        />
                       )}
 
-                      <span className="text-[12px] font-semibold">
+                      <span className="text-[12px] font-semibold whitespace-nowrap">
                         {project.status}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Users size={15} className="text-gray-400" />
-                      <span className="text-[12px] text-gray-300">
+                    {/* Members count */}
+                    <div className="flex items-center justify-center gap-2">
+                      <Users
+                        size={15}
+                        className="text-gray-400 shrink-0"
+                      />
+
+                      <span className="text-[12px] text-gray-300 whitespace-nowrap">
                         {members.length} Members
                       </span>
                     </div>
-                  </div>
 
-                  <div className="flex items-center justify-end sm:w-[115px] sm:shrink-0">
-                    <Select
-                      options={actionOptions}
-                      value={null}
-                      onChange={(option) =>
-                        option && handleAction(option.value, project)
+                    {/* Actions dropdown */}
+                    <div
+                      ref={
+                        openActionId === project.id ? actionMenuRef : null
                       }
-                      placeholder="Edit"
-                      isSearchable={false}
-                      isClearable={false}
-                      styles={actionSelectStyles}
-                      components={{
-                        DropdownIndicator: () => null,
-                        IndicatorSeparator: () => null,
-                      }}
-                      menuPlacement="auto"
-                    />
-                  </div>
+                      className="relative flex items-center justify-center"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenActionId((current) =>
+                            current === project.id ? null : project.id
+                          )
+                        }
+                        aria-label="Project actions"
+                        aria-expanded={openActionId === project.id}
+                        className="p-2 rounded-lg text-gray-200 hover:bg-hoverr duration-200"
+                      >
+                        <Menu size={22} />
+                      </button>
 
-                  {assignedMembers.length > 0 && (
-                    <div className="flex items-center gap-3 flex-wrap sm:hidden">
-                      {assignedMembers.map((member) => (
-                        <div
-                          key={member.id}
-                          className="flex items-center gap-2 max-w-full"
-                        >
-                          {member.image ? (
-                            <img
-                              src={member.image}
-                              alt={member.name}
-                              className="w-7 h-7 rounded-full object-cover shrink-0"
-                            />
-                          ) : (
-                            <div className="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center text-xs shrink-0">
-                              {member.name?.charAt(0)?.toUpperCase()}
-                            </div>
-                          )}
+                      {openActionId === project.id && (
+                        <div className="absolute right-0 top-full mt-2 z-[60] w-32 rounded-lg bg-white text-black shadow-xl border border-gray-200 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => handleAction("view", project)}
+                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-hoverr duration-150"
+                          >
+                            View
+                          </button>
 
-                          <span className="text-xs text-gray-300 break-words">
-                            {member.name}
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleAction("edit", project)}
+                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-hoverr duration-150"
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleAction("delete", project)}
+                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-hoverr duration-150"
+                          >
+                            Delete
+                          </button>
                         </div>
-                      ))}
+                      )}
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
+        {/* Pagination */}
         {!isLoading && !isError && totalProjects > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-5 border-t border-gray-500/30">
             <p className="text-xs text-gray-400">
@@ -528,7 +523,9 @@ function ProjectsList() {
                 {Math.min((page + 1) * PAGE_SIZE, totalProjects)}
               </span>{" "}
               of{" "}
-              <span className="text-white font-semibold">{totalProjects}</span>{" "}
+              <span className="text-white font-semibold">
+                {totalProjects}
+              </span>{" "}
               projects
             </p>
 
@@ -558,6 +555,7 @@ function ProjectsList() {
           </div>
         )}
 
+        {/* Fetching indicator */}
         {isFetching && !isLoading && (
           <p className="text-center text-xs text-gray-400 pb-3">
             Updating projects...
@@ -565,6 +563,7 @@ function ProjectsList() {
         )}
       </div>
 
+      {/* View modal */}
       {modalType === "view" && (
         <ViewProjectModal
           project={activeProject}
@@ -573,6 +572,7 @@ function ProjectsList() {
         />
       )}
 
+      {/* Edit modal */}
       {modalType === "edit" && activeProject && (
         <EditProjectForm
           project={activeProject}
@@ -580,6 +580,7 @@ function ProjectsList() {
         />
       )}
 
+      {/* Delete modal */}
       {modalType === "delete" && activeProject && (
         <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4">
           <div className="bg-card text-white w-full max-w-md rounded-xl border border-gray-600 shadow-xl p-6">
@@ -621,7 +622,9 @@ function ProjectsList() {
                 disabled={deleteProject.isPending}
                 className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm disabled:opacity-50"
               >
-                {deleteProject.isPending ? "Deleting..." : "Delete Project"}
+                {deleteProject.isPending
+                  ? "Deleting..."
+                  : "Delete Project"}
               </button>
             </div>
           </div>

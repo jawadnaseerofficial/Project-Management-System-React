@@ -144,6 +144,10 @@ function ProjectsList() {
     }
   };
 
+  const handleRowClick = (project) => {
+    handleAction("view", project);
+  };
+
   const closeModal = () => {
     setModalType("");
     setActiveProject(null);
@@ -179,7 +183,6 @@ function ProjectsList() {
 
   return (
     <div className="w-full mt-8">
-      {/* Search */}
       <div className="flex flex-col sm:flex-row justify-center items-center gap-3 p-6">
         <div className="w-full sm:max-w-md relative">
           <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-gray-400">
@@ -283,14 +286,11 @@ function ProjectsList() {
         )}
       </div>
 
-      {/* Projects table container */}
       <div className="bg-card w-full min-h-[30rem] h-auto mx-auto px-4 sm:px-6 text-white overflow-hidden rounded-2xl border hover:border-gray-300 border-gray-400 hover:scale-[1.005] duration-200">
-        {/* Header */}
         <div>
           <div className="flex items-center gap-2 mt-5">
             <FolderKanban size={28} className="text-hoverr" />
             <h2 className="font-semibold text-[18px]">Projects</h2>
-
             <span className="ml-auto text-sm text-gray-300">
               {totalProjects} Projects
             </span>
@@ -299,7 +299,6 @@ function ProjectsList() {
           <div className="border-b border-gray-300/40 w-full py-3" />
         </div>
 
-        {/* Loading */}
         {isLoading ? (
           <div className="w-full min-h-[350px] flex flex-col items-center justify-center gap-4">
             <div className="w-10 h-10 border-4 border-gray-500/30 border-t-blue-500 rounded-full animate-spin" />
@@ -310,7 +309,6 @@ function ProjectsList() {
             <p className="text-red-400 font-semibold">
               Unable to load projects
             </p>
-
             <p className="text-gray-400 text-sm text-center">
               {error.message}
             </p>
@@ -318,17 +316,14 @@ function ProjectsList() {
         ) : projects.length === 0 ? (
           <div className="w-full min-h-[350px] flex flex-col items-center justify-center gap-3">
             <FolderKanban size={35} className="text-gray-500" />
-
             <h3 className="font-semibold">
               {search ? "No Matching Projects" : "No Projects Yet"}
             </h3>
-
             <p className="text-gray-400 text-sm text-center">
               {search
                 ? "Try searching for another project."
                 : "Create your first project to see it here."}
             </p>
-
             {search && (
               <button
                 onClick={clearSearch}
@@ -339,10 +334,8 @@ function ProjectsList() {
             )}
           </div>
         ) : (
-          /* Projects rows */
           <div className="w-full mt-4 pb-4 overflow-x-auto">
             <div className="min-w-[1050px]">
-              {/* Table column names */}
               <div
                 className={`${gridColumns} px-2 py-3 border-b border-white/20 text-[11px] uppercase tracking-wider font-semibold text-gray-400`}
               >
@@ -364,9 +357,9 @@ function ProjectsList() {
                 return (
                   <div
                     key={project.id}
-                    className={`${gridColumns} min-h-[76px] px-2 py-3 rounded-sm hover:bg-[hsl(137.8_8.7%_61.4%)] duration-200 border-b border-white/10`}
+                    onClick={() => handleRowClick(project)}
+                    className={`${gridColumns} min-h-[76px] px-2 py-3 rounded-sm hover:bg-[hsl(137.8_8.7%_61.4%)] duration-200 border-b border-white/10 cursor-pointer`}
                   >
-                    {/* Name and member avatars */}
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="shrink-0">
                         {assignedMembers.length > 0 ? (
@@ -411,19 +404,16 @@ function ProjectsList() {
                       </div>
                     </div>
 
-                    {/* Start date */}
                     <div className="flex items-center justify-center gap-2 text-[12px] text-gray-300 whitespace-nowrap">
                       <CalendarDays size={15} />
                       <span>{formatDate(project.start_date)}</span>
                     </div>
 
-                    {/* End date */}
                     <div className="flex items-center justify-center gap-2 text-[12px] text-gray-300 whitespace-nowrap">
                       <CalendarClock size={15} />
                       <span>{formatDate(project.deadline)}</span>
                     </div>
 
-                    {/* Status */}
                     <div className="flex items-center justify-center gap-2 min-w-0">
                       {project.status === "Completed" ? (
                         <CircleCheck
@@ -442,23 +432,16 @@ function ProjectsList() {
                       </span>
                     </div>
 
-                    {/* Members count */}
                     <div className="flex items-center justify-center gap-2">
-                      <Users
-                        size={15}
-                        className="text-gray-400 shrink-0"
-                      />
-
+                      <Users size={15} className="text-gray-400 shrink-0" />
                       <span className="text-[12px] text-gray-300 whitespace-nowrap">
                         {members.length} Members
                       </span>
                     </div>
 
-                    {/* Actions dropdown */}
                     <div
-                      ref={
-                        openActionId === project.id ? actionMenuRef : null
-                      }
+                      ref={openActionId === project.id ? actionMenuRef : null}
+                      onClick={(event) => event.stopPropagation()}
                       className="relative flex items-center justify-center"
                     >
                       <button
@@ -510,7 +493,6 @@ function ProjectsList() {
           </div>
         )}
 
-        {/* Pagination */}
         {!isLoading && !isError && totalProjects > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-5 border-t border-gray-500/30">
             <p className="text-xs text-gray-400">
@@ -523,9 +505,7 @@ function ProjectsList() {
                 {Math.min((page + 1) * PAGE_SIZE, totalProjects)}
               </span>{" "}
               of{" "}
-              <span className="text-white font-semibold">
-                {totalProjects}
-              </span>{" "}
+              <span className="text-white font-semibold">{totalProjects}</span>{" "}
               projects
             </p>
 
@@ -555,7 +535,6 @@ function ProjectsList() {
           </div>
         )}
 
-        {/* Fetching indicator */}
         {isFetching && !isLoading && (
           <p className="text-center text-xs text-gray-400 pb-3">
             Updating projects...
@@ -563,7 +542,6 @@ function ProjectsList() {
         )}
       </div>
 
-      {/* View modal */}
       {modalType === "view" && (
         <ViewProjectModal
           project={activeProject}
@@ -572,7 +550,6 @@ function ProjectsList() {
         />
       )}
 
-      {/* Edit modal */}
       {modalType === "edit" && activeProject && (
         <EditProjectForm
           project={activeProject}
@@ -580,7 +557,6 @@ function ProjectsList() {
         />
       )}
 
-      {/* Delete modal */}
       {modalType === "delete" && activeProject && (
         <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4">
           <div className="bg-card text-white w-full max-w-md rounded-xl border border-gray-600 shadow-xl p-6">
@@ -622,9 +598,7 @@ function ProjectsList() {
                 disabled={deleteProject.isPending}
                 className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm disabled:opacity-50"
               >
-                {deleteProject.isPending
-                  ? "Deleting..."
-                  : "Delete Project"}
+                {deleteProject.isPending ? "Deleting..." : "Delete Project"}
               </button>
             </div>
           </div>

@@ -86,7 +86,7 @@ function Dashboard() {
           Dashboard Overview
         </h1>
 
-        <div className="flex xl:gap-16 lg:gap-10 md:gap-6 sm:gap-4 gap-1 flex-wrap justify-center">
+        <div className="flex xl:gap-6 lg:gap-6 md:gap-4 sm:gap-4 gap-1 flex-wrap justify-center">
           {kpiData.map((item) => (
             <KPI
               key={item.id}

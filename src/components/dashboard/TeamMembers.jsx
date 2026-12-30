@@ -58,10 +58,10 @@ const TeamMembers = () => {
   return (
     <>
       <div>
-        <div className="flex absolute left-[77rem] bottom-[4.3rem] h-[30rem] bg-card w-[30rem] justify-center text-white rounded-2xl shadow-md border border-gray-400 hover:border-gray-300 hover:scale-101 duration-200">
+        <div className="flex absolute left-[73rem] -bottom-[0.65rem] h-[30rem] bg-card w-[24.5rem] justify-center text-white rounded-2xl shadow-md border border-gray-400 hover:border-gray-300 hover:scale-101 duration-200">
 
-          <h2 className="relative left-[10rem] top-4">
-            Team Members
+          <h2 className="relative font-semibold left-[10rem] top-4">
+            Team
           </h2>
 
           <div className="flex flex-col gap-4">
@@ -90,7 +90,7 @@ const TeamMembers = () => {
             {!isLoading && !error && members.map((member) => (
               <div
                 key={member.id}
-                className="flex items-center justify-between w-full relative right-[7rem] top-[4rem]"
+                className="flex items-center justify-between w-full relative right-[2.5rem] top-[4rem]"
               >
                 <div className="flex items-center gap-3">
                   <img
@@ -126,10 +126,10 @@ const TeamMembers = () => {
                     placeholder="☰"
                     classNames={{
                       control: () =>
-                        "flex items-center bg-hoverr rounded w-10 text-center py-2 cursor-pointer hover:bg-hoverr",
+                        "flex items-center bg-hoverr rounded w-10 text-center py-2 relative right-[4.2rem] cursor-pointer hover:bg-hoverr",
                       valueContainer: () => "flex",
                       menu: () =>
-                        "absolute z-10 mt-1 relative right-6 bg-white cursor-pointer shadow overflow-visible",
+                        "absolute z-10 mt-1 relative right-[5.5rem] bg-white cursor-pointer shadow overflow-visible",
                       option: ({ isFocused }) =>
                         `text-center w-[20rem] py-2 cursor-pointer text-gray-800 ${
                           isFocused ? "bg-hoverr" : "bg-white"

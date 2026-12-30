@@ -37,15 +37,15 @@ function ViewProjectModal({ project, onClose, onEdit }) {
 
         <div className="space-y-5">
           <div>
-            <p className="text-xs text-gray-400 mb-1">Project Name</p>
-            <h3 className="text-lg font-semibold break-words">
+            <p className="text-lg text-gray-200 mb-1">Project Name</p>
+            <h3 className="text-lg border rounded-xl p-2 font-semibold">
               {project.name}
             </h3>
           </div>
 
           <div>
-            <p className="text-xs text-gray-400 mb-1">Description</p>
-            <p className="text-sm text-gray-200 whitespace-pre-wrap break-words">
+            <p className="text-lg text-gray-200 mb-1">Description</p>
+            <p className="text-sm text-gray-200 border p-2 rounded-xl">
               {project.description || "No description provided"}
             </p>
           </div>

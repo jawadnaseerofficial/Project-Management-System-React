@@ -1,3 +1,4 @@
+
 import {
   FolderKanban,
   ListTodo,
@@ -24,11 +25,13 @@ const colorStyles = {
     trend: "bg-emerald-50 text-emerald-600",
     value: "text-emerald-400",
   },
+
   orange: {
     icon: "bg-amber-50 text-amber-600",
     trend: "bg-amber-50 text-amber-600",
     value: "text-amber-300",
   },
+
   red: {
     icon: "bg-rose-50 text-rose-600",
     trend: "bg-rose-50 text-rose-600",
@@ -44,14 +47,19 @@ function KPI({
   trend,
   status,
   percentage,
+  onClick,
 }) {
   const styles = colorStyles[color] || colorStyles.blue;
 
   return (
-    <div className="relative rounded-2xl duration-200 border border-white/30 hover:border-gray-300 hover:scale-101 bg-card p-8 w-[16rem] shadow-sm overflow-hidden">
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative text-left rounded-2xl duration-200 border border-white/30 hover:border-gray-300 hover:scale-101 bg-card p-8 w-[16rem] shadow-sm overflow-hidden cursor-pointer"
+    >
       <div className="flex items-center justify-between">
         <div
-          className={`flex h-10 w-14  items-center relative right-5 bottom-5 justify-center rounded-xl ${styles.icon}`}
+          className={`flex h-10 w-14 items-center relative right-5 bottom-5 justify-center rounded-xl ${styles.icon}`}
         >
           <Icon size={21} />
         </div>
@@ -81,7 +89,7 @@ function KPI({
         <span>{status}</span>
         {percentage && <span>{percentage}</span>}
       </div>
-    </div>
+    </button>
   );
 }
 

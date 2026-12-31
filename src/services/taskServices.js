@@ -110,3 +110,38 @@ export const getTeamMembers = async () => {
 
   return response.data;
 };
+
+export const addMembersToTask = async ({ taskId, memberIds }) => {
+  const { data: existingAssignments } = await api.get(
+    "/rest/v1/task_assignees",
+    {
+      params: {
+        select: "member_id",
+        task_id: `eq.${taskId}`,
+      },
+    },
+  );
+
+  const existingIds = existingAssignments.map((item) => Number(item.member_id));
+
+  const newAssignments = memberIds
+    .filter((id) => !existingIds.includes(Number(id)))
+    .map((memberId) => ({
+      task_id: taskId,
+      member_id: memberId,
+    }));
+
+  if (newAssignments.length === 0) {
+    return { added: 0 };
+  }
+
+  const { data } = await api.post("/rest/v1/task_assignees", newAssignments, {
+    headers: {
+      Prefer: "return=representation",
+    },
+  });
+
+  return {
+    added: data?.length || newAssignments.length,
+  };
+};

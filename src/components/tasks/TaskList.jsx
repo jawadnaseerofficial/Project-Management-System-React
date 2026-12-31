@@ -1,24 +1,29 @@
 import { useState } from "react";
-import Select from "react-select";
+import Select, { components } from "react-select";
 import {
   X,
   Users,
   CalendarDays,
   FolderKanban,
-  Flag,
-  CircleCheck,
+  Menu,
 } from "lucide-react";
+
+import AddTaskMembersModal from "./AddTaskMembersModal";
 
 const actionOptions = [
   { value: "view", label: "View" },
   { value: "edit", label: "Edit" },
+  { value: "addMember", label: "Add Member" },
   { value: "delete", label: "Delete" },
 ];
+
+const hoverBackground = "var(--color-hoverr, hsl(137.8 8.7% 61.4%))";
 
 const styling = "px-5 py-4 font-medium text-white";
 
 function TaskList({ tasks, onEdit, onDelete }) {
   const [selectedTask, setSelectedTask] = useState(null);
+  const [taskForMembers, setTaskForMembers] = useState(null);
 
   const getAssignedPeople = (task) => {
     const members =
@@ -58,6 +63,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
 
     if (action === "edit") {
       onEdit(task);
+    }
+
+    if (action === "addMember") {
+      setTaskForMembers(task);
     }
 
     if (action === "delete") {
@@ -148,7 +157,6 @@ function TaskList({ tasks, onEdit, onDelete }) {
                     <Select
                       options={actionOptions}
                       value={null}
-                      placeholder="Edit"
                       isSearchable={false}
                       onChange={(option) =>
                         option && handleAction(option.value, task)
@@ -156,16 +164,87 @@ function TaskList({ tasks, onEdit, onDelete }) {
                       menuPlacement="auto"
                       components={{
                         IndicatorSeparator: () => null,
-                        DropdownIndicator: () => null,
+                        Placeholder: () => null,
+                        DropdownIndicator: (props) => (
+                          <components.DropdownIndicator {...props}>
+                            <Menu size={22} />
+                          </components.DropdownIndicator>
+                        ),
                       }}
                       styles={{
-                        control: (base) => ({
+                        container: (base) => ({
                           ...base,
-                          backgroundColor: "transparent",
+                          width: "fit-content",
                         }),
-                        placeholder: (base) => ({
+                        control: (base, state) => ({
                           ...base,
-                          color: "white",
+                          backgroundColor: state.menuIsOpen
+                            ? hoverBackground
+                            : "transparent",
+                          border: "none",
+                          boxShadow: "none",
+                          borderRadius: "8px",
+                          minHeight: "unset",
+                          cursor: "pointer",
+                          transition: "background-color 200ms",
+                          "&:hover": {
+                            backgroundColor: hoverBackground,
+                          },
+                        }),
+                        valueContainer: (base) => ({
+                          ...base,
+                          padding: 0,
+                          margin: 0,
+                        }),
+                        indicatorsContainer: (base) => ({
+                          ...base,
+                          padding: 0,
+                        }),
+                        dropdownIndicator: (base) => ({
+                          ...base,
+                          display: "flex",
+                          padding: "8px",
+                          color: "#e5e7eb",
+                          "&:hover": {
+                            color: "#e5e7eb",
+                          },
+                        }),
+                        menu: (base) => ({
+                          ...base,
+                          width: "144px",
+                          right: 0,
+                          left: "auto",
+                          marginTop: "8px",
+                          marginBottom: "8px",
+                          backgroundColor: "#ffffff",
+                          borderRadius: "8px",
+                          border: "1px solid #e5e7eb",
+                          boxShadow:
+                            "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+                          overflow: "hidden",
+                          zIndex: 100,
+                        }),
+                        menuList: (base) => ({
+                          ...base,
+                          padding: 0,
+                        }),
+                        option: (base, state) => ({
+                          ...base,
+                          backgroundColor: state.isFocused
+                            ? hoverBackground
+                            : "#ffffff",
+                          color: "#000000",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          lineHeight: "20px",
+                          padding: "10px 16px",
+                          transition: "background-color 150ms",
+                          "&:hover": {
+                            backgroundColor: hoverBackground,
+                          },
+                          "&:active": {
+                            backgroundColor: hoverBackground,
+                          },
                         }),
                       }}
                     />
@@ -189,10 +268,9 @@ function TaskList({ tasks, onEdit, onDelete }) {
           onClick={() => setSelectedTask(null)}
         >
           <div
-            className="w-full max-w-2xl mx-auto bg-white text-gray-900 rounded-xl shadow-lg p-6 my-auto max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-2xl mx-auto bg-white text-gray-900 rounded-xl shadow-lg p-6 my-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="flex justify-between items-center gap-3 mb-6">
               <div className="flex items-center gap-2 min-w-0">
                 <FolderKanban
@@ -234,29 +312,75 @@ function TaskList({ tasks, onEdit, onDelete }) {
                 </div>
               </div>
 
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <FolderKanban
-                    size={18}
-                    className="text-purple-600"
-                  />
-
-                  <label className="font-medium">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-medium mb-1">
                     Project
                   </label>
+
+                  <div className="w-full border rounded-lg p-3 flex items-center gap-2">
+                    <FolderKanban
+                      size={18}
+                      className="text-purple-600 shrink-0"
+                    />
+
+                    <span>
+                      {selectedTask.projects?.name || "Project not available"}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="w-full border rounded-lg p-3 text-gray-700">
-                  {selectedTask.projects?.name || "Project not available"}
+                <div>
+                  <label className="block font-medium mb-1">
+                    Due Date
+                  </label>
+
+                  <div className="w-full border rounded-lg p-3 flex items-center gap-2">
+                    <CalendarDays
+                      size={18}
+                      className="text-purple-600 shrink-0"
+                    />
+
+                    <span>
+                      {selectedTask.due_date
+                        ? new Date(
+                            `${selectedTask.due_date}T00:00:00`
+                          ).toLocaleDateString("en-US", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })
+                        : "No deadline"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-medium mb-2">
+                    Priority
+                  </label>
+
+                  <span className="inline-flex px-3 py-2 rounded-lg text-sm font-semibold bg-purple-100 text-purple-700">
+                    {selectedTask.priority}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block font-medium mb-2">
+                    Status
+                  </label>
+
+                  <span className="inline-flex px-3 py-2 rounded-lg text-sm font-semibold bg-purple-100 text-purple-700">
+                    {selectedTask.status}
+                  </span>
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <Users
-                    size={18}
-                    className="text-purple-600"
-                  />
+                  <Users size={18} className="text-purple-600" />
 
                   <label className="font-medium">
                     Team Members ({getAssignedPeople(selectedTask).length})
@@ -294,72 +418,6 @@ function TaskList({ tasks, onEdit, onDelete }) {
                   </div>
                 )}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Flag
-                      size={18}
-                      className="text-purple-600"
-                    />
-
-                    <label className="font-medium">
-                      Priority
-                    </label>
-                  </div>
-
-                  <div className="w-full border rounded-lg p-3">
-                    <span className="inline-flex px-3 py-2 rounded-lg text-sm font-semibold bg-purple-100 text-purple-700">
-                      {selectedTask.priority}
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <CircleCheck
-                      size={18}
-                      className="text-purple-600"
-                    />
-
-                    <label className="font-medium">
-                      Status
-                    </label>
-                  </div>
-
-                  <div className="w-full border rounded-lg p-3">
-                    <span className="inline-flex px-3 py-2 rounded-lg text-sm font-semibold bg-purple-100 text-purple-700">
-                      {selectedTask.status}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <CalendarDays
-                    size={18}
-                    className="text-purple-600"
-                  />
-
-                  <label className="font-medium">
-                    Due Date
-                  </label>
-                </div>
-
-                <div className="w-full border rounded-lg p-3 text-gray-700">
-                  {selectedTask.due_date
-                    ? new Date(`${selectedTask.due_date}T00:00:00`).toLocaleDateString(
-                        "en-US",
-                        {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        }
-                      )
-                    : "No deadline"}
-                </div>
-              </div>
             </div>
 
             <div className="flex flex-wrap justify-end gap-3 pt-3">
@@ -383,6 +441,13 @@ function TaskList({ tasks, onEdit, onDelete }) {
             </div>
           </div>
         </div>
+      )}
+
+      {taskForMembers && (
+        <AddTaskMembersModal
+          task={taskForMembers}
+          onClose={() => setTaskForMembers(null)}
+        />
       )}
     </div>
   );

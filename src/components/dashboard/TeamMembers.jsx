@@ -56,7 +56,7 @@ const TeamMembers = () => {
 
   return (
     <>
-      <div className="absolute left-[73rem] -bottom-[0.65rem] h-[30rem] bg-card w-[24.5rem] text-white rounded-2xl shadow-md border border-gray-400 hover:border-gray-300 hover:scale-101 duration-200 flex flex-col">
+      <div className="absolute left-[73rem] bottom-[1.3rem] h-[30rem] bg-card w-[24.5rem] text-white rounded-2xl shadow-md border border-gray-400 hover:border-gray-300 hover:scale-101 duration-200 flex flex-col">
         <div className="shrink-0 flex justify-center items-center h-16 border-b border-gray-600 mb-1">
           <h2 className="font-semibold text-lg">Team</h2>
         </div>

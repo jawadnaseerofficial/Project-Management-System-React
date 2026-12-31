@@ -1,4 +1,6 @@
+
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import Navbar from "../components/Navbar";
 import ProjectsList from "../components/projects/ProjectsList";
 import CreateProjectForm from "../components/projects/CreateProjectForm";
@@ -11,11 +13,16 @@ function ProjectManagement() {
       <Navbar />
 
       <div className="bg-main min-h-screen w-full p-6">
-        <div className="flex justify-end mb-6">
+        <h1 className="relative top-2 text-white text-3xl font-bold">
+          Project Management
+        </h1>
+
+        <div className="flex justify-end">
           <button
             onClick={() => setShowForm(true)}
-            className="font-bold text-white tracking-wider w-[9rem] h-[3rem] bg-purple-600 hover:bg-purple-700 text-[14px] shadow-md border border-purple-700 rounded-xl cursor-pointer"
+            className="flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-700 border border-purple-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition relative bottom-8"
           >
+            <Plus size={18} />
             New Project
           </button>
         </div>

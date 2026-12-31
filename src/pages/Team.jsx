@@ -69,7 +69,7 @@ function Team() {
           </div>
         </div>
 
-        <div className="mb-10 flex justify-center">
+        <div className="mb-10">
           <MemberSearch onSearch={setSearch} />
         </div>
 

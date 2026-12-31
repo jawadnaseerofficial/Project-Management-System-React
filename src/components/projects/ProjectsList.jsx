@@ -182,10 +182,10 @@ function ProjectsList() {
   };
 
   return (
-    <div className="w-full mt-8">
+    <div className="w-full">
       <div className="flex flex-col sm:flex-row justify-center items-center gap-3 p-6">
         <div className="w-full sm:max-w-md relative">
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-gray-400">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-gray-200">
             <Search size={18} />
           </div>
 
@@ -213,7 +213,7 @@ function ProjectsList() {
             styles={{
               control: (base, state) => ({
                 ...base,
-                backgroundColor: "var(--color-card, #1f2937)",
+                backgroundColor: "var(--color-card, #ffffff)",
                 borderColor: state.isFocused ? "#2d4a31" : "#4b5563",
                 borderRadius: "12px",
                 minHeight: "46px",
@@ -225,15 +225,15 @@ function ProjectsList() {
               }),
               input: (base) => ({
                 ...base,
-                color: "white",
+                color: "#ffffff",
               }),
               singleValue: (base) => ({
                 ...base,
-                color: "white",
+                color: "#ffffff",
               }),
               placeholder: (base) => ({
                 ...base,
-                color: "#9ca3af",
+                color: "#ffffff",
                 fontSize: "14px",
               }),
               menu: (base) => ({
@@ -260,7 +260,7 @@ function ProjectsList() {
               }),
               dropdownIndicator: (base) => ({
                 ...base,
-                color: "#9ca3af",
+                color: "#ffffff",
               }),
               clearIndicator: (base) => ({
                 ...base,

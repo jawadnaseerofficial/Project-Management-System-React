@@ -66,7 +66,7 @@ function MemberDetailsModal({
               {member.name}
             </h2>
 
-            <p className="text-blue-800 font-medium mt-1">
+            <p className="text-gray-300 font-medium mt-1">
               {member.role}
             </p>
           </div>
@@ -102,7 +102,7 @@ function MemberDetailsModal({
           {onEdit && (
             <button
               onClick={onEdit}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg mt-3 transition flex items-center justify-center gap-2"
+              className="w-full bg-navigation hover:bg-card text-white py-3 rounded-lg mt-3 transition flex items-center justify-center gap-2"
             >
               <Pencil size={18} />
               Edit Member

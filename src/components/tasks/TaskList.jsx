@@ -20,6 +20,26 @@ const styling = "px-5 py-4 font-medium text-white";
 function TaskList({ tasks, onEdit, onDelete }) {
   const [selectedTask, setSelectedTask] = useState(null);
 
+  const getAssignedPeople = (task) => {
+    const members =
+      task.task_assignees
+        ?.map((assignment) => assignment.team_members)
+        .filter(Boolean) || [];
+
+    const customMembers = task.custom_assignees || [];
+
+    return [
+      ...members.map((member) => ({
+        key: `member-${member.id}`,
+        name: member.name,
+      })),
+      ...customMembers.map((name, index) => ({
+        key: `custom-${index}-${name}`,
+        name,
+      })),
+    ];
+  };
+
   const handleAction = (action, task) => {
     if (action === "view") {
       setSelectedTask(task);
@@ -58,10 +78,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
 
           <tbody className="divide-y divide-gray-100">
             {tasks.map((task) => {
-              const members =
-                task.task_assignees
-                  ?.map((assignment) => assignment.team_members)
-                  .filter(Boolean) || [];
+              const assignedPeople = getAssignedPeople(task);
 
               return (
                 <tr key={task.id} className="hover:bg-hoverr transition">
@@ -79,18 +96,18 @@ function TaskList({ tasks, onEdit, onDelete }) {
                   </td>
 
                   <td className="px-5 py-4 text-sm text-white">
-                    {members.length > 0 ? (
+                    {assignedPeople.length > 0 ? (
                       <div className="flex items-center flex-wrap gap-2">
-                        {members.slice(0, 2).map((member) => (
-                          <span key={member.id}>{member.name}</span>
+                        {assignedPeople.slice(0, 2).map((person) => (
+                          <span key={person.key}>{person.name}</span>
                         ))}
 
-                        {members.length > 2 && (
+                        {assignedPeople.length > 2 && (
                           <button
                             onClick={() => setSelectedTask(task)}
                             className="text-purple-700 hover:text-purple-400 font-medium cursor-pointer"
                           >
-                            +{members.length - 2} more
+                            +{assignedPeople.length - 2} more
                           </button>
                         )}
                       </div>
@@ -160,6 +177,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
                 <h2 className="text-xl font-semibold text-gray-100">
                   Task Details
                 </h2>
+
                 <p className="text-sm text-gray-400 mt-1">
                   Complete information about this task.
                 </p>
@@ -176,6 +194,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
             <div className="p-6 space-y-6">
               <div>
                 <p className="text-sm text-gray-400 mb-2">Task Title</p>
+
                 <h3 className="text-lg font-semibold text-gray-100">
                   {selectedTask.title}
                 </h3>
@@ -183,6 +202,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
 
               <div>
                 <p className="text-sm text-gray-400 mb-2">Description</p>
+
                 <div className="bg-card border border-gray-600 rounded-lg p-4">
                   <p className="text-sm text-gray-200 whitespace-pre-wrap break-words">
                     {selectedTask.description || "No description provided."}
@@ -193,8 +213,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <FolderKanban size={18} className="text-purple-400" />
+
                   <p className="text-sm text-gray-400">Project</p>
                 </div>
+
                 <p className="text-gray-100 font-medium">
                   {selectedTask.projects?.name || "Project not available"}
                 </p>
@@ -203,27 +225,25 @@ function TaskList({ tasks, onEdit, onDelete }) {
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Users size={18} className="text-purple-400" />
+
                   <p className="text-sm text-gray-400">
-                    Assigned Team Members (
-                    {selectedTask.task_assignees?.length || 0})
+                    Assigned Members ({getAssignedPeople(selectedTask).length})
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  {selectedTask.task_assignees?.length > 0 ? (
-                    selectedTask.task_assignees.map((assignment) => (
+                  {getAssignedPeople(selectedTask).length > 0 ? (
+                    getAssignedPeople(selectedTask).map((person) => (
                       <div
-                        key={assignment.member_id}
+                        key={person.key}
                         className="flex items-center gap-3 p-3 rounded-lg bg-card border border-gray-600"
                       >
                         <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center text-white font-semibold">
-                          {assignment.team_members?.name
-                            ?.charAt(0)
-                            .toUpperCase()}
+                          {person.name?.charAt(0).toUpperCase()}
                         </div>
 
                         <p className="text-gray-100 font-medium">
-                          {assignment.team_members?.name}
+                          {person.name}
                         </p>
                       </div>
                     ))
@@ -239,8 +259,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
                 <div className="bg-card border border-gray-600 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Flag size={17} className="text-purple-400" />
+
                     <p className="text-sm text-gray-400">Priority</p>
                   </div>
+
                   <p className="text-gray-100 font-medium">
                     {selectedTask.priority}
                   </p>
@@ -249,8 +271,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
                 <div className="bg-card border border-gray-600 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <CircleCheck size={17} className="text-purple-400" />
+
                     <p className="text-sm text-gray-400">Status</p>
                   </div>
+
                   <p className="text-gray-100 font-medium">
                     {selectedTask.status}
                   </p>
@@ -259,8 +283,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
                 <div className="bg-card border border-gray-600 rounded-lg p-4 sm:col-span-2">
                   <div className="flex items-center gap-2 mb-2">
                     <CalendarDays size={17} className="text-purple-400" />
+
                     <p className="text-sm text-gray-400">Due Date</p>
                   </div>
+
                   <p className="text-gray-100 font-medium">
                     {selectedTask.due_date
                       ? new Date(selectedTask.due_date).toLocaleDateString()

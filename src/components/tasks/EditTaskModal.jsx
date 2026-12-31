@@ -1,4 +1,5 @@
 import Select from "react-select";
+import CreatableSelect from "react-select/creatable";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -9,6 +10,7 @@ import { useUpdateTask } from "../../hooks/tasks/useUpdateTask";
 
 function EditTaskModal({ task, onClose }) {
   const { data: projects = [], isLoading: projectsLoading } = useProjects();
+
   const { data: teamMembers = [], isLoading: membersLoading } =
     useTeamMembers();
 
@@ -24,6 +26,7 @@ function EditTaskModal({ task, onClose }) {
     control,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(taskSchema),
@@ -32,6 +35,7 @@ function EditTaskModal({ task, onClose }) {
       description: task.description || "",
       project_id: task.project_id,
       assigned_to: assignedMemberIds,
+      custom_assignees: task.custom_assignees || [],
       priority: task.priority || "Medium",
       status: task.status || "To Do",
       due_date: initialDueDate,
@@ -53,6 +57,7 @@ function EditTaskModal({ task, onClose }) {
   };
 
   const today = new Date().toLocaleDateString("en-CA");
+
   const dueDateValue = watch("due_date");
 
   const formattedDueDate = dueDateValue
@@ -66,12 +71,17 @@ function EditTaskModal({ task, onClose }) {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Task Name
+            </label>
+
             <input
               type="text"
-              placeholder="Task Title"
+              placeholder="Enter task name"
               {...register("title")}
               className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-black"
             />
+
             {errors.title && (
               <p className="text-red-400 text-sm mt-1">
                 {errors.title.message}
@@ -80,12 +90,17 @@ function EditTaskModal({ task, onClose }) {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Description
+            </label>
+
             <textarea
-              placeholder="Description"
+              placeholder="Enter task description"
               rows="3"
               {...register("description")}
               className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-black"
             />
+
             {errors.description && (
               <p className="text-red-400 text-sm mt-1">
                 {errors.description.message}
@@ -94,6 +109,10 @@ function EditTaskModal({ task, onClose }) {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Project
+            </label>
+
             <Controller
               name="project_id"
               control={control}
@@ -105,6 +124,7 @@ function EditTaskModal({ task, onClose }) {
 
                 return (
                   <Select
+                    inputId="task-project"
                     options={options}
                     placeholder={
                       projectsLoading ? "Loading projects..." : "Select Project"
@@ -120,6 +140,7 @@ function EditTaskModal({ task, onClose }) {
                 );
               }}
             />
+
             {errors.project_id && (
               <p className="text-red-400 text-sm mt-1">
                 {errors.project_id.message}
@@ -128,43 +149,88 @@ function EditTaskModal({ task, onClose }) {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Assigned Users
+            </label>
+
             <Controller
               name="assigned_to"
               control={control}
-              render={({ field }) => (
-                <Select
-                  options={teamMembers.map((member) => ({
-                    value: member.id,
-                    label: member.name,
-                  }))}
-                  placeholder={
-                    membersLoading
-                      ? "Loading team members..."
-                      : "Select Assigned Users"
-                  }
-                  isMulti
-                  isClearable
-                  isDisabled={membersLoading}
-                  value={teamMembers
-                    .filter((member) => field.value.includes(member.id))
+              render={({ field }) => {
+                const customAssignees = watch("custom_assignees") || [];
+
+                const selectedOptions = [
+                  ...teamMembers
+                    .filter((member) => (field.value || []).includes(member.id))
                     .map((member) => ({
                       value: member.id,
                       label: member.name,
+                    })),
+
+                  ...customAssignees.map((name) => ({
+                    value: `custom:${name}`,
+                    label: name,
+                  })),
+                ];
+
+                return (
+                  <CreatableSelect
+                    inputId="task-assignees"
+                    options={teamMembers.map((member) => ({
+                      value: member.id,
+                      label: member.name,
                     }))}
-                  onChange={(options) =>
-                    field.onChange(
-                      options ? options.map((option) => option.value) : [],
-                    )
-                  }
-                />
-              )}
+                    placeholder={
+                      membersLoading
+                        ? "Loading team members..."
+                        : "Select or type a name..."
+                    }
+                    isMulti
+                    isClearable
+                    isDisabled={membersLoading}
+                    value={selectedOptions}
+                    formatCreateLabel={(inputValue) =>
+                      `Add "${inputValue}" as custom assignee`
+                    }
+                    onChange={(options) => {
+                      const selected = options || [];
+
+                      const memberIds = selected
+                        .filter((option) => typeof option.value === "number")
+                        .map((option) => option.value);
+
+                      const customNames = selected
+                        .filter((option) => typeof option.value === "string")
+                        .map((option) =>
+                          option.value.startsWith("custom:")
+                            ? option.value.slice(7)
+                            : option.value,
+                        );
+
+                      field.onChange(memberIds);
+
+                      setValue("custom_assignees", customNames, {
+                        shouldValidate: true,
+                      });
+                    }}
+                  />
+                );
+              }}
             />
+
+            <p className="text-xs text-gray-500 mt-1">
+              Select existing members or type a new name and press Enter.
+            </p>
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Priority
+            </label>
+
             <select
               {...register("priority")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-500 focus:text-gray-600"
+              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-700"
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -173,9 +239,13 @@ function EditTaskModal({ task, onClose }) {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Status
+            </label>
+
             <select
               {...register("status")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-500 focus:text-gray-600"
+              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-700"
             >
               <option value="To Do">To Do</option>
               <option value="In Progress">In Progress</option>
@@ -184,10 +254,15 @@ function EditTaskModal({ task, onClose }) {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Due Date
+            </label>
+
             <div className="relative">
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-500">
                 {formattedDueDate || "dd/mm/yyyy"}
               </span>
+
               <input
                 type="date"
                 min={today}
@@ -196,6 +271,7 @@ function EditTaskModal({ task, onClose }) {
                 className="w-full p-3 rounded-lg border border-gray-300 text-transparent bg-transparent cursor-pointer"
               />
             </div>
+
             {errors.due_date && (
               <p className="text-red-400 text-sm mt-1">
                 {errors.due_date.message}

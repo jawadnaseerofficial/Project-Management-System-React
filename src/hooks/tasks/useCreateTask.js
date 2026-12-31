@@ -2,13 +2,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../api/AxiosService";
 
 const createTask = async (taskData) => {
-  const { assigned_to, ...task } = taskData;
+  const { assigned_to = [], custom_assignees = [], ...task } = taskData;
 
-  const response = await api.post("/rest/v1/tasks", task, {
-    headers: {
-      Prefer: "return=representation",
+  const response = await api.post(
+    "/rest/v1/tasks",
+    {
+      ...task,
+      custom_assignees,
     },
-  });
+    {
+      headers: {
+        Prefer: "return=representation",
+      },
+    },
+  );
 
   const createdTask = response.data[0];
 
@@ -18,7 +25,7 @@ const createTask = async (taskData) => {
       assigned_to.map((memberId) => ({
         task_id: createdTask.id,
         member_id: memberId,
-      }))
+      })),
     );
   }
 

@@ -1,4 +1,3 @@
-
 import Select from "react-select";
 import { useEffect, useState } from "react";
 import useTeamMembersStore from "../../store/teamMembersStore";
@@ -37,7 +36,7 @@ const TeamMembers = () => {
 
     if (option.value === "Delete") {
       const confirmed = window.confirm(
-        `Are you sure you want to delete ${member.name}?`
+        `Are you sure you want to delete ${member.name}?`,
       );
 
       if (!confirmed) return;
@@ -57,68 +56,61 @@ const TeamMembers = () => {
 
   return (
     <>
-      <div>
-        <div className="flex absolute left-[73rem] -bottom-[0.65rem] h-[30rem] bg-card w-[24.5rem] justify-center text-white rounded-2xl shadow-md border border-gray-400 hover:border-gray-300 hover:scale-101 duration-200">
+      <div className="absolute left-[73rem] -bottom-[0.65rem] h-[30rem] bg-card w-[24.5rem] text-white rounded-2xl shadow-md border border-gray-400 hover:border-gray-300 hover:scale-101 duration-200 flex flex-col">
+        <div className="shrink-0 flex justify-center items-center h-16 border-b border-gray-600 mb-1">
+          <h2 className="font-semibold text-lg">Team</h2>
+        </div>
 
-          <h2 className="relative font-semibold left-[10rem] top-4">
-            Team
-          </h2>
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 pb-4">
+          {isLoading && (
+            <div className="flex flex-col items-center justify-center h-full gap-3">
+              <div className="w-8 h-8 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-gray-300 text-sm">Loading team members...</p>
+            </div>
+          )}
 
-          <div className="flex flex-col gap-4">
+          {error && <p className="text-red-400 text-center mt-8">{error}</p>}
 
-            {isLoading && (
-              <div className="flex flex-col items-center justify-center h-[20rem] w-full relative right-[5rem] top-[4rem] gap-3">
-                <div className="w-8 h-8 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-gray-300 text-sm">
-                  Loading team members...
-                </p>
-              </div>
-            )}
+          {!isLoading && !error && members.length === 0 && (
+            <p className="text-gray-300 text-center mt-8">
+              No team members found.
+            </p>
+          )}
 
-            {error && (
-              <p className="text-red-400 relative right-[5rem] top-[4rem]">
-                {error}
-              </p>
-            )}
-
-            {!isLoading && !error && members.length === 0 && (
-              <p className="text-gray-300 relative right-[5rem] top-[4rem]">
-                No team members found.
-              </p>
-            )}
-
-            {!isLoading && !error && members.map((member) => (
+          {!isLoading &&
+            !error &&
+            members.map((member) => (
               <div
                 key={member.id}
-                className="flex items-center justify-between w-full relative right-[2.5rem] top-[4rem]"
+                className="flex items-center justify-between gap-2 py-3 border-b border-gray-700/50"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <img
                     src={member.image}
                     alt={member.name}
-                    className="rounded-full aspect-square object-cover h-12 w-12"
+                    className="rounded-full aspect-square object-cover h-12 w-12 shrink-0"
                   />
 
-                  <div>
-                    <h4 className="text-[14px] w-[16rem] mb-6 font-bold">
+                  <div className="min-w-0">
+                    <h4 className="text-[14px] font-bold truncate">
                       {member.name}
                     </h4>
 
-                    <p className="text-[10px] w-[14rem] left-[3.8rem] top-6 absolute">
+                    <p className="text-[10px] text-gray-400 mt-1 truncate">
                       {member.role}
                     </p>
                   </div>
                 </div>
 
-                <div className="absolute w-[6rem] left-[24rem] text-gray-800 overflow-visible">
+                <div className="relative z-10 shrink-0 w-10 text-gray-800">
                   <Select
                     unstyled
                     isSearchable={false}
                     options={options}
                     value={selectedOptions[member.id] || null}
-                    onChange={(option) =>
-                      handleSelectChange(member.id, option)
-                    }
+                    onChange={(option) => handleSelectChange(member.id, option)}
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
                     components={{
                       IndicatorSeparator: () => null,
                       DropdownIndicator: () => null,
@@ -126,21 +118,38 @@ const TeamMembers = () => {
                     placeholder="☰"
                     classNames={{
                       control: () =>
-                        "flex items-center bg-hoverr rounded w-10 text-center py-2 relative right-[4.2rem] cursor-pointer hover:bg-hoverr",
-                      valueContainer: () => "flex",
+                        "flex items-center justify-center bg-hoverr rounded w-10 text-center py-2 cursor-pointer hover:bg-hoverr",
+                      valueContainer: () => "flex justify-center",
                       menu: () =>
-                        "absolute z-10 mt-1 relative right-[5.5rem] bg-white cursor-pointer shadow overflow-visible",
+                        "mt-1 bg-transparent backdrop-blur-md cursor-pointer shadow-lg rounded overflow-hidden border border-white/10",
                       option: ({ isFocused }) =>
-                        `text-center w-[20rem] py-2 cursor-pointer text-gray-800 ${
-                          isFocused ? "bg-hoverr" : "bg-white"
+                        `text-center w-28 py-2 cursor-pointer text-white transition-colors ${
+                          isFocused ? "bg-white/20" : "bg-transparent"
                         }`,
+                    }}
+                    styles={{
+                      menuPortal: (base) => ({
+                        ...base,
+                        zIndex: 9999,
+                        backgroundColor: "transparent",
+                      }),
+                      menu: (base) => ({
+                        ...base,
+                        backgroundColor: "rgba(20, 20, 30, 0.35)",
+                        backdropFilter: "blur(12px)",
+                      }),
+                      option: (base, state) => ({
+                        ...base,
+                        backgroundColor: state.isFocused
+                          ? "rgba(255,255,255,0.18)"
+                          : "transparent",
+                        color: "white",
+                      }),
                     }}
                   />
                 </div>
               </div>
             ))}
-
-          </div>
         </div>
       </div>
 

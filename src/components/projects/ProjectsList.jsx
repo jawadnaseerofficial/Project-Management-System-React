@@ -1,5 +1,5 @@
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import AsyncSelect from "react-select/async";
 import {
   FolderKanban,
@@ -21,6 +21,8 @@ import { useDeleteProject } from "../../hooks/useDeleteProject";
 import { searchProjects } from "../../services/ProjectServices";
 import ViewProjectModal from "./ViewProjectModal";
 import EditProjectForm from "./EditProjectForm";
+import AddProjectMembersModal from "./AddProjectMembersModal";
+import Toast from "./Toast";
 
 const PAGE_SIZE = 15;
 
@@ -33,6 +35,8 @@ function ProjectsList() {
   const [activeProject, setActiveProject] = useState(null);
   const [modalType, setModalType] = useState("");
   const [openActionId, setOpenActionId] = useState(null);
+  const [showAddMembers, setShowAddMembers] = useState(false);
+  const [toast, setToast] = useState(null);
 
   const searchTimer = useRef(null);
   const pendingSearch = useRef(null);
@@ -48,6 +52,14 @@ function ProjectsList() {
   const projects = data?.projects || [];
   const totalProjects = data?.total || 0;
   const totalPages = Math.max(1, Math.ceil(totalProjects / PAGE_SIZE));
+
+  const showToast = useCallback((message, type = "success") => {
+    setToast({ message, type });
+  }, []);
+
+  const closeToast = useCallback(() => {
+    setToast(null);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -142,6 +154,10 @@ function ProjectsList() {
     if (action === "delete") {
       setModalType("delete");
     }
+
+    if (action === "addMembers") {
+      setShowAddMembers(true);
+    }
   };
 
   const handleRowClick = (project) => {
@@ -150,6 +166,11 @@ function ProjectsList() {
 
   const closeModal = () => {
     setModalType("");
+    setActiveProject(null);
+  };
+
+  const closeAddMembersModal = () => {
+    setShowAddMembers(false);
     setActiveProject(null);
   };
 
@@ -163,9 +184,16 @@ function ProjectsList() {
         setPage((previousPage) => previousPage - 1);
       }
 
+      const deletedName = activeProject.name;
       closeModal();
+      showToast(`${deletedName} deleted successfully.`);
     } catch (error) {
-      console.error("Project deletion failed:", error);
+      showToast(
+        error.response?.data?.message ||
+          error.message ||
+          "Project deletion failed.",
+        "error"
+      );
     }
   };
 
@@ -183,7 +211,7 @@ function ProjectsList() {
 
   return (
     <div className="w-full">
-      <div className="flex flex-col sm:flex-row  items-center gap-3 pb-8">
+      <div className="flex flex-col sm:flex-row items-center gap-3 pb-8">
         <div className="w-full sm:max-w-md relative">
           <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-gray-200">
             <Search size={18} />
@@ -291,6 +319,7 @@ function ProjectsList() {
           <div className="flex items-center gap-2 mt-5">
             <FolderKanban size={28} className="text-hoverr" />
             <h2 className="font-semibold text-[18px]">Projects</h2>
+
             <span className="ml-auto text-sm text-gray-300">
               {totalProjects} Projects
             </span>
@@ -309,6 +338,7 @@ function ProjectsList() {
             <p className="text-red-400 font-semibold">
               Unable to load projects
             </p>
+
             <p className="text-gray-400 text-sm text-center">
               {error.message}
             </p>
@@ -316,14 +346,17 @@ function ProjectsList() {
         ) : projects.length === 0 ? (
           <div className="w-full min-h-[350px] flex flex-col items-center justify-center gap-3">
             <FolderKanban size={35} className="text-gray-500" />
+
             <h3 className="font-semibold">
               {search ? "No Matching Projects" : "No Projects Yet"}
             </h3>
+
             <p className="text-gray-400 text-sm text-center">
               {search
                 ? "Try searching for another project."
                 : "Create your first project to see it here."}
             </p>
+
             {search && (
               <button
                 onClick={clearSearch}
@@ -434,6 +467,7 @@ function ProjectsList() {
 
                     <div className="flex items-center justify-center gap-2">
                       <Users size={15} className="text-gray-400 shrink-0" />
+
                       <span className="text-[12px] text-gray-300 whitespace-nowrap">
                         {members.length} Members
                       </span>
@@ -459,7 +493,7 @@ function ProjectsList() {
                       </button>
 
                       {openActionId === project.id && (
-                        <div className="absolute right-0 top-full mt-2 z-[60] w-32 rounded-lg bg-white text-black shadow-xl border border-gray-200 overflow-hidden">
+                        <div className="absolute right-0 top-full mt-2 z-[60] w-36 rounded-lg bg-white text-black shadow-xl border border-gray-200 overflow-hidden">
                           <button
                             type="button"
                             onClick={() => handleAction("view", project)}
@@ -474,6 +508,14 @@ function ProjectsList() {
                             className="w-full text-left px-4 py-2.5 text-sm hover:bg-hoverr duration-150"
                           >
                             Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleAction("addMembers", project)}
+                            className="w-full flex items-center gap-2 text-left px-4 py-2.5 text-sm hover:bg-hoverr duration-150"
+                          >
+                            Add Members
                           </button>
 
                           <button
@@ -505,7 +547,9 @@ function ProjectsList() {
                 {Math.min((page + 1) * PAGE_SIZE, totalProjects)}
               </span>{" "}
               of{" "}
-              <span className="text-white font-semibold">{totalProjects}</span>{" "}
+              <span className="text-white font-semibold">
+                {totalProjects}
+              </span>{" "}
               projects
             </p>
 
@@ -603,6 +647,22 @@ function ProjectsList() {
             </div>
           </div>
         </div>
+      )}
+
+      {showAddMembers && activeProject && (
+        <AddProjectMembersModal
+          project={activeProject}
+          onClose={closeAddMembersModal}
+          onNotify={showToast}
+        />
+      )}
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={closeToast}
+        />
       )}
     </div>
   );

@@ -1,4 +1,3 @@
-
 import api from "../api/AxiosService";
 
 export const getMembers = async (search = "") => {
@@ -34,10 +33,7 @@ export const deleteMember = async (memberId) => {
 };
 
 export const createMember = async (memberData) => {
-  const { data } = await api.post(
-    "/rest/v1/team_members",
-    memberData
-  );
+  const { data } = await api.post("/rest/v1/team_members", memberData);
 
   return data;
 };
@@ -53,7 +49,7 @@ export const uploadMemberImage = async (file) => {
         "Content-Type": file.type,
         "x-upsert": "false",
       },
-    }
+    },
   );
 
   const API_URL = import.meta.env.VITE_API_URL;
@@ -62,15 +58,43 @@ export const uploadMemberImage = async (file) => {
 };
 
 export const updateMember = async ({ memberId, memberData }) => {
-  const { data } = await api.patch(
-    "/rest/v1/team_members",
-    memberData,
-    {
-      params: {
-        id: `eq.${memberId}`,
-      },
-    }
-  );
+  const { data } = await api.patch("/rest/v1/team_members", memberData, {
+    params: {
+      id: `eq.${memberId}`,
+    },
+  });
 
   return data;
+};
+
+export const addMembersToProject = async ({ projectId, memberIds }) => {
+  const { data: existingMembers } = await api.get("/rest/v1/project_members", {
+    params: {
+      select: "member_id",
+      project_id: `eq.${projectId}`,
+    },
+  });
+
+  const existingIds = existingMembers.map((member) => member.member_id);
+
+  const newMembers = memberIds
+    .filter((id) => !existingIds.includes(id))
+    .map((memberId) => ({
+      project_id: projectId,
+      member_id: memberId,
+    }));
+
+  if (newMembers.length === 0) {
+    return { added: 0 };
+  }
+
+  const { data } = await api.post("/rest/v1/project_members", newMembers, {
+    headers: {
+      Prefer: "return=representation",
+    },
+  });
+
+  return {
+    added: data?.length || newMembers.length,
+  };
 };

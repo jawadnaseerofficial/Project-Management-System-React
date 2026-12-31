@@ -183,7 +183,7 @@ function ProjectsList() {
 
   return (
     <div className="w-full">
-      <div className="flex flex-col sm:flex-row justify-center items-center gap-3 p-6">
+      <div className="flex flex-col sm:flex-row  items-center gap-3 pb-8">
         <div className="w-full sm:max-w-md relative">
           <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 text-gray-200">
             <Search size={18} />

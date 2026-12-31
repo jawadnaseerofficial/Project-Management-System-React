@@ -32,12 +32,23 @@ function TaskList({ tasks, onEdit, onDelete }) {
       ...members.map((member) => ({
         key: `member-${member.id}`,
         name: member.name,
+        image: member.image,
       })),
       ...customMembers.map((name, index) => ({
         key: `custom-${index}-${name}`,
         name,
       })),
     ];
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "No deadline";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
   };
 
   const handleAction = (action, task) => {
@@ -57,7 +68,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
   return (
     <div className="bg-card border border-gray-500 rounded-xl shadow-sm mt-6 overflow-visible">
       <div className="p-5 border-b border-gray-100">
-        <h2 className="text-lg font-semibold text-gray-100">All Tasks</h2>
+        <h2 className="text-lg font-semibold text-gray-100">
+          All Tasks
+        </h2>
+
         <p className="text-sm text-gray-200 mt-1">
           Manage and track your project tasks.
         </p>
@@ -116,9 +130,13 @@ function TaskList({ tasks, onEdit, onDelete }) {
                     )}
                   </td>
 
-                  <td className="px-5 py-4 text-white">{task.priority}</td>
+                  <td className="px-5 py-4 text-white">
+                    {task.priority}
+                  </td>
 
-                  <td className="px-5 py-4 text-white">{task.status}</td>
+                  <td className="px-5 py-4 text-white">
+                    {task.status}
+                  </td>
 
                   <td className="px-5 py-4 text-sm text-white">
                     {task.due_date
@@ -160,148 +178,207 @@ function TaskList({ tasks, onEdit, onDelete }) {
       </div>
 
       {tasks.length === 0 && (
-        <p className="text-center text-gray-400 py-8">No tasks available.</p>
+        <p className="text-center text-gray-400 py-8">
+          No tasks available.
+        </p>
       )}
 
       {selectedTask && (
         <div
-          className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setSelectedTask(null)}
         >
           <div
-            className="bg-main border border-gray-600 rounded-xl w-full max-w-xl max-h-[85vh] overflow-y-auto shadow-xl"
+            className="w-full max-w-2xl mx-auto bg-white text-gray-900 rounded-xl shadow-lg p-6 my-auto max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-6 border-b border-gray-600">
-              <div>
-                <h2 className="text-xl font-semibold text-gray-100">
+            {/* Header */}
+            <div className="flex justify-between items-center gap-3 mb-6">
+              <div className="flex items-center gap-2 min-w-0">
+                <FolderKanban
+                  className="text-purple-600 shrink-0"
+                  size={24}
+                />
+
+                <h2 className="text-2xl font-bold truncate">
                   Task Details
                 </h2>
-
-                <p className="text-sm text-gray-400 mt-1">
-                  Complete information about this task.
-                </p>
               </div>
 
               <button
                 onClick={() => setSelectedTask(null)}
-                className="text-gray-300 hover:text-white cursor-pointer"
+                className="text-gray-500 hover:text-red-600"
               >
                 <X size={22} />
               </button>
             </div>
 
-            <div className="p-6 space-y-6">
+            <div className="space-y-4">
               <div>
-                <p className="text-sm text-gray-400 mb-2">Task Title</p>
+                <label className="block font-medium mb-1">
+                  Task Title
+                </label>
 
-                <h3 className="text-lg font-semibold text-gray-100">
+                <div className="w-full border rounded-lg p-3 text-gray-900">
                   {selectedTask.title}
-                </h3>
-              </div>
-
-              <div>
-                <p className="text-sm text-gray-400 mb-2">Description</p>
-
-                <div className="bg-card border border-gray-600 rounded-lg p-4">
-                  <p className="text-sm text-gray-200 whitespace-pre-wrap break-words">
-                    {selectedTask.description || "No description provided."}
-                  </p>
                 </div>
               </div>
 
               <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <FolderKanban size={18} className="text-purple-400" />
+                <label className="block font-medium mb-1">
+                  Description
+                </label>
 
-                  <p className="text-sm text-gray-400">Project</p>
+                <div className="w-full border rounded-lg p-3 text-gray-700 min-h-[80px] whitespace-pre-wrap break-words">
+                  {selectedTask.description || "No description provided"}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <FolderKanban
+                    size={18}
+                    className="text-purple-600"
+                  />
+
+                  <label className="font-medium">
+                    Project
+                  </label>
                 </div>
 
-                <p className="text-gray-100 font-medium">
+                <div className="w-full border rounded-lg p-3 text-gray-700">
                   {selectedTask.projects?.name || "Project not available"}
-                </p>
+                </div>
               </div>
 
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <Users size={18} className="text-purple-400" />
+                  <Users
+                    size={18}
+                    className="text-purple-600"
+                  />
 
-                  <p className="text-sm text-gray-400">
-                    Assigned Members ({getAssignedPeople(selectedTask).length})
-                  </p>
+                  <label className="font-medium">
+                    Team Members ({getAssignedPeople(selectedTask).length})
+                  </label>
                 </div>
 
-                <div className="space-y-3">
-                  {getAssignedPeople(selectedTask).length > 0 ? (
-                    getAssignedPeople(selectedTask).map((person) => (
+                {getAssignedPeople(selectedTask).length === 0 ? (
+                  <p className="text-sm text-gray-500 border rounded-lg p-3">
+                    No members assigned to this task.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {getAssignedPeople(selectedTask).map((person) => (
                       <div
                         key={person.key}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-card border border-gray-600"
+                        className="flex items-center gap-2 max-w-full bg-gray-50 border rounded-lg px-3 py-2"
                       >
-                        <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center text-white font-semibold">
-                          {person.name?.charAt(0).toUpperCase()}
-                        </div>
+                        {person.image ? (
+                          <img
+                            src={person.image}
+                            alt={person.name}
+                            className="w-8 h-8 rounded-full object-cover shrink-0"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-semibold shrink-0">
+                            {person.name?.charAt(0)?.toUpperCase()}
+                          </div>
+                        )}
 
-                        <p className="text-gray-100 font-medium">
+                        <span className="text-sm text-gray-700 break-words">
                           {person.name}
-                        </p>
+                        </span>
                       </div>
-                    ))
-                  ) : (
-                    <p className="text-gray-400 text-sm">
-                      No members assigned.
-                    </p>
-                  )}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-card border border-gray-600 rounded-lg p-4">
+                <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <Flag size={17} className="text-purple-400" />
+                    <Flag
+                      size={18}
+                      className="text-purple-600"
+                    />
 
-                    <p className="text-sm text-gray-400">Priority</p>
+                    <label className="font-medium">
+                      Priority
+                    </label>
                   </div>
 
-                  <p className="text-gray-100 font-medium">
-                    {selectedTask.priority}
-                  </p>
+                  <div className="w-full border rounded-lg p-3">
+                    <span className="inline-flex px-3 py-2 rounded-lg text-sm font-semibold bg-purple-100 text-purple-700">
+                      {selectedTask.priority}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="bg-card border border-gray-600 rounded-lg p-4">
+                <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <CircleCheck size={17} className="text-purple-400" />
+                    <CircleCheck
+                      size={18}
+                      className="text-purple-600"
+                    />
 
-                    <p className="text-sm text-gray-400">Status</p>
+                    <label className="font-medium">
+                      Status
+                    </label>
                   </div>
 
-                  <p className="text-gray-100 font-medium">
-                    {selectedTask.status}
-                  </p>
+                  <div className="w-full border rounded-lg p-3">
+                    <span className="inline-flex px-3 py-2 rounded-lg text-sm font-semibold bg-purple-100 text-purple-700">
+                      {selectedTask.status}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <CalendarDays
+                    size={18}
+                    className="text-purple-600"
+                  />
+
+                  <label className="font-medium">
+                    Due Date
+                  </label>
                 </div>
 
-                <div className="bg-card border border-gray-600 rounded-lg p-4 sm:col-span-2">
-                  <div className="flex items-center gap-2 mb-2">
-                    <CalendarDays size={17} className="text-purple-400" />
-
-                    <p className="text-sm text-gray-400">Due Date</p>
-                  </div>
-
-                  <p className="text-gray-100 font-medium">
-                    {selectedTask.due_date
-                      ? new Date(selectedTask.due_date).toLocaleDateString()
-                      : "No deadline"}
-                  </p>
+                <div className="w-full border rounded-lg p-3 text-gray-700">
+                  {selectedTask.due_date
+                    ? new Date(`${selectedTask.due_date}T00:00:00`).toLocaleDateString(
+                        "en-US",
+                        {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        }
+                      )
+                    : "No deadline"}
                 </div>
               </div>
             </div>
 
-            <div className="p-6 border-t border-gray-600">
+            <div className="flex flex-wrap justify-end gap-3 pt-3">
               <button
                 onClick={() => setSelectedTask(null)}
-                className="w-full py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-medium cursor-pointer"
+                className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-6 py-3 rounded-lg"
               >
                 Close
+              </button>
+
+              <button
+                onClick={() => {
+                  const task = selectedTask;
+                  setSelectedTask(null);
+                  onEdit(task);
+                }}
+                className="bg-main hover:bg-navigation text-white px-6 py-3 rounded-lg"
+              >
+                Edit Task
               </button>
             </div>
           </div>

@@ -15,6 +15,9 @@ function ProjectManagement() {
         <h1 className="relative top-2 text-white text-3xl font-bold">
           Project Management
         </h1>
+         <p className="text-sm text-gray-200 relative top-3">
+          Manage, assign and track your Projects.
+        </p>
 
         <div className="flex justify-end">
           <button

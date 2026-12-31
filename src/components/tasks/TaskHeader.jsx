@@ -5,11 +5,11 @@ function TaskHeader({ view, setView, onCreateTask }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold text-gray-200">
+        <h1 className="text-2xl font-bold text-white">
           Task Management
         </h1>
 
-        <p className="text-sm text-gray-300 mt-1">
+        <p className="text-sm text-gray-200 mt-1">
           Manage, assign and track your tasks.
         </p>
       </div>

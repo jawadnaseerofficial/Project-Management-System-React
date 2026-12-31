@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { UserPlus, Trash2, Pencil } from "lucide-react";
+import { UserPlus, Trash2, Pencil, X } from "lucide-react";
 import { useDeleteMember } from "../../hooks/team/useDeleteMember";
 
 function MemberDetailsModal({
@@ -36,52 +36,57 @@ function MemberDetailsModal({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto"
       >
         <div
           onClick={(event) => event.stopPropagation()}
-          className="bg-main w-full max-w-md rounded-2xl p-7 relative shadow-2xl"
+          className="relative w-full max-w-2xl mx-auto my-auto rounded-xl bg-white p-6 text-gray-900 shadow-lg"
         >
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-5 cursor-pointer text-gray-200 hover:text-black text-2xl"
-          >
-            &times;
-          </button>
+          <div className="mb-6 flex items-center justify-between">
+            <h2 className="text-2xl font-bold">Team Member Details</h2>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-gray-500 transition hover:text-red-600"
+            >
+              <X size={22} />
+            </button>
+          </div>
 
           <div className="flex flex-col items-center text-center">
             {member.image ? (
               <img
                 src={member.image}
                 alt={member.name}
-                className="w-24 h-24 rounded-full object-cover mb-4"
+                className="mb-4 h-24 w-24 rounded-full border border-gray-200 object-cover"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-bold mb-4">
+              <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-purple-100 text-3xl font-bold text-purple-700">
                 {member.name.charAt(0).toUpperCase()}
               </div>
             )}
 
-            <h2 className="text-2xl font-bold text-gray-200">
+            <h3 className="text-xl font-bold text-gray-900">
               {member.name}
-            </h2>
+            </h3>
 
-            <p className="text-gray-300 font-medium mt-1">
+            <p className="mt-1 text-sm font-medium text-gray-500">
               {member.role}
             </p>
           </div>
 
-          <div className="border-t mt-6 pt-5 space-y-4">
-            <div className="flex justify-between gap-4">
-              <span className="text-gray-300">Member ID</span>
-              <span className="font-semibold text-gray-300">
+          <div className="mt-6 space-y-4 border-t border-gray-200 pt-5">
+            <div className="flex justify-between gap-4 text-sm">
+              <span className="text-gray-500">Member ID</span>
+              <span className="font-semibold text-gray-800">
                 {member.id}
               </span>
             </div>
 
-            <div className="flex justify-between gap-4">
-              <span className="text-gray-300">Joined</span>
-              <span className="font-semibold text-gray-300">
+            <div className="flex justify-between gap-4 text-sm">
+              <span className="text-gray-500">Joined</span>
+              <span className="font-semibold text-gray-800">
                 {member.created_at
                   ? new Date(member.created_at).toLocaleDateString()
                   : "Not available"}
@@ -89,89 +94,92 @@ function MemberDetailsModal({
             </div>
           </div>
 
-          {showAssign && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {showAssign && (
+              <button
+                type="button"
+                onClick={onAssign}
+                className="flex items-center justify-center gap-2 rounded-lg bg-main px-6 py-3 text-white transition hover:bg-navigation"
+              >
+                <UserPlus size={18} />
+                Assign Projects & Tasks
+              </button>
+            )}
+
+            {onEdit && (
+              <button
+                type="button"
+                onClick={onEdit}
+                className="flex items-center justify-center gap-2 rounded-lg bg-gray-200 px-6 py-3 text-gray-900 transition hover:bg-gray-300"
+              >
+                <Pencil size={17} />
+                Edit Member
+              </button>
+            )}
+
             <button
-              onClick={onAssign}
-              className="w-full bg-navigation hover:bg-card text-white py-3 rounded-lg mt-7 transition flex items-center justify-center gap-2"
+              type="button"
+              onClick={() => setShowDeleteModal(true)}
+              className="flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-6 py-3 text-red-600 transition hover:bg-red-100"
             >
-              <UserPlus size={19} />
-              Assign Projects & Tasks
+              <Trash2 size={17} />
+              Remove Member
             </button>
-          )}
-
-          {onEdit && (
-            <button
-              onClick={onEdit}
-              className="w-full bg-navigation hover:bg-card text-white py-3 rounded-lg mt-3 transition flex items-center justify-center gap-2"
-            >
-              <Pencil size={18} />
-              Edit Member
-            </button>
-          )}
-
-          <button
-            onClick={() => setShowDeleteModal(true)}
-            className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg mt-3 transition flex items-center justify-center gap-2"
-          >
-            <Trash2 size={18} />
-            Remove Member
-          </button>
-
-          <button
-            onClick={onClose}
-            className="w-full bg-navigation hover:bg-card text-gray-100 py-3 rounded-lg mt-3 transition"
-          >
-            Close
-          </button>
+          </div>
         </div>
       </div>
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-card text-white w-full max-w-md rounded-xl border border-gray-600 shadow-xl p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center">
-                <Trash2 size={20} />
-              </div>
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
+          <div className="w-full max-w-lg mx-auto my-auto rounded-xl bg-white p-6 text-gray-900 shadow-lg">
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-2xl font-bold">Remove Team Member</h2>
 
-              <h2 className="text-xl font-bold">
-                Remove Team Member
-              </h2>
+              <button
+                type="button"
+                onClick={closeDeleteModal}
+                disabled={deleteMemberMutation.isPending}
+                className="text-gray-500 transition hover:text-red-600 disabled:opacity-50"
+              >
+                <X size={22} />
+              </button>
             </div>
 
-            <p className="text-sm text-gray-300 leading-6">
+            <p className="text-sm leading-6 text-gray-600">
               Are you sure you want to remove{" "}
-              <span className="font-semibold text-white">
+              <span className="font-semibold text-gray-900">
                 {member.name}
               </span>
               ? This action cannot be undone.
             </p>
 
             {deleteMemberMutation.isError && (
-              <p className="text-red-400 text-sm mt-3">
+              <p className="mt-4 text-sm text-red-500">
                 {deleteMemberMutation.error?.response?.data?.message ||
                   deleteMemberMutation.error?.message ||
                   "Unable to remove this team member."}
               </p>
             )}
 
-            <div className="flex justify-end gap-3 mt-6">
+            <div className="flex flex-wrap gap-3 pt-6">
               <button
-                onClick={closeDeleteModal}
-                disabled={deleteMemberMutation.isPending}
-                className="px-4 py-2 rounded-lg bg-gray-600 hover:bg-gray-700 text-sm disabled:opacity-50"
-              >
-                Cancel
-              </button>
-
-              <button
+                type="button"
                 onClick={handleDelete}
                 disabled={deleteMemberMutation.isPending}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm disabled:opacity-50"
+                className="rounded-lg bg-red-600 px-6 py-3 text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {deleteMemberMutation.isPending
                   ? "Removing..."
                   : "Remove Member"}
+              </button>
+
+              <button
+                type="button"
+                onClick={closeDeleteModal}
+                disabled={deleteMemberMutation.isPending}
+                className="rounded-lg bg-gray-200 px-6 py-3 text-gray-900 transition hover:bg-gray-300 disabled:opacity-50"
+              >
+                Cancel
               </button>
             </div>
           </div>

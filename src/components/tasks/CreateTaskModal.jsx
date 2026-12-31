@@ -3,11 +3,45 @@ import Select from "react-select";
 import CreatableSelect from "react-select/creatable";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { X } from "lucide-react";
 
 import { taskSchema } from "../../schemas/TaskSchema";
 import { useProjects } from "../../hooks/tasks/useProjects";
 import { useTeamMembers } from "../../hooks/tasks/useTeamMembers";
 import { useCreateTask } from "../../hooks/tasks/useCreateTask";
+
+const selectStyles = {
+  control: (base, state) => ({
+    ...base,
+    minHeight: "48px",
+    borderRadius: "8px",
+    borderColor: state.isFocused ? "#9ca3af" : "#d1d5db",
+    boxShadow: "none",
+    "&:hover": {
+      borderColor: "#9ca3af",
+    },
+  }),
+  valueContainer: (base) => ({
+    ...base,
+    padding: "4px 12px",
+  }),
+  placeholder: (base) => ({
+    ...base,
+    color: "#6b7280",
+  }),
+  singleValue: (base) => ({
+    ...base,
+    color: "#111827",
+  }),
+  input: (base) => ({
+    ...base,
+    color: "#111827",
+  }),
+  menu: (base) => ({
+    ...base,
+    zIndex: 80,
+  }),
+};
 
 function CreateTaskModal({ onClose }) {
   const { data: projects = [], isLoading: projectsLoading } = useProjects();
@@ -55,56 +89,57 @@ function CreateTaskModal({ onClose }) {
     : "";
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white p-6 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-semibold text-black mb-5">
-          Create Task
-        </h2>
+    <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl mx-auto bg-white text-gray-900 rounded-xl shadow-lg p-6 my-auto">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold">Create Task</h2>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-gray-500 hover:text-red-600"
+          >
+            <X size={22} />
+          </button>
+        </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Task Name
-            </label>
+            <label className="block font-medium mb-1">Task Name</label>
 
             <input
               type="text"
               placeholder="Enter task name"
               {...register("title")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-black"
+              className="w-full border rounded-lg p-3 border-gray-300 text-gray-900"
             />
 
             {errors.title && (
-              <p className="text-red-400 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1">
                 {errors.title.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Description
-            </label>
+            <label className="block font-medium mb-1">Description</label>
 
             <textarea
               placeholder="Enter task description"
-              rows="3"
+              rows={3}
               {...register("description")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-black"
+              className="w-full border rounded-lg p-3 border-gray-300 text-gray-900"
             />
 
             {errors.description && (
-              <p className="text-red-400 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1">
                 {errors.description.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Project
-            </label>
+            <label className="block font-medium mb-1">Project</label>
 
             <Controller
               name="project_id"
@@ -112,6 +147,7 @@ function CreateTaskModal({ onClose }) {
               render={({ field }) => (
                 <Select
                   inputId="task-project"
+                  styles={selectStyles}
                   components={{
                     IndicatorSeparator: () => null,
                   }}
@@ -140,16 +176,14 @@ function CreateTaskModal({ onClose }) {
             />
 
             {errors.project_id && (
-              <p className="text-red-400 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1">
                 {errors.project_id.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Assigned Users
-            </label>
+            <label className="block font-medium mb-1">Assigned Users</label>
 
             <Controller
               name="assigned_to"
@@ -176,6 +210,7 @@ function CreateTaskModal({ onClose }) {
                 return (
                   <CreatableSelect
                     inputId="task-assignees"
+                    styles={selectStyles}
                     components={{
                       IndicatorSeparator: () => null,
                     }}
@@ -230,43 +265,39 @@ function CreateTaskModal({ onClose }) {
             </p>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Priority
-            </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-medium mb-1">Priority</label>
 
-            <select
-              {...register("priority")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-700"
-            >
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-            </select>
+              <select
+                {...register("priority")}
+                className="w-full border rounded-lg p-3 border-gray-300 text-gray-900 bg-white"
+              >
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Status</label>
+
+              <select
+                {...register("status")}
+                className="w-full border rounded-lg p-3 border-gray-300 text-gray-900 bg-white"
+              >
+                <option value="To Do">To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Status
-            </label>
-
-            <select
-              {...register("status")}
-              className="w-full p-3 rounded-lg border border-gray-300 bg-transparent text-gray-700"
-            >
-              <option value="To Do">To Do</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Due Date
-            </label>
+            <label className="block font-medium mb-1">Due Date</label>
 
             <div className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-500">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-900">
                 {formattedDueDate || "dd/mm/yyyy"}
               </span>
 
@@ -275,41 +306,40 @@ function CreateTaskModal({ onClose }) {
                 min={today}
                 {...register("due_date")}
                 onClick={(e) => e.currentTarget.showPicker?.()}
-                className="w-full p-3 rounded-lg border border-gray-300 text-transparent bg-transparent cursor-pointer"
+                className="w-full border rounded-lg p-3 text-transparent bg-transparent border-gray-300 cursor-pointer"
               />
             </div>
 
             {errors.due_date && (
-              <p className="text-red-400 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1">
                 {errors.due_date.message}
               </p>
             )}
           </div>
 
           {isError && (
-            <p className="text-red-400 text-sm">
+            <p className="text-red-500 text-sm">
               {error?.response?.data?.message || error.message}
             </p>
           )}
 
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-main rounded-lg border border-gray-600 hover:bg-navigation text-white cursor-pointer"
-            >
-              Cancel
-            </button>
-
+          <div className="flex flex-wrap gap-3 pt-3">
             <button
               type="submit"
               disabled={isPending}
-              className="px-4 py-2 rounded-lg bg-purple-600 text-white cursor-pointer hover:bg-purple-700 disabled:opacity-50"
+              className="bg-main hover:bg-navigation text-white px-6 py-3 rounded-lg disabled:opacity-50"
             >
               {isPending ? "Creating..." : "Create Task"}
             </button>
-          </div>
 
+            <button
+              type="button"
+              onClick={onClose}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-6 py-3 rounded-lg"
+            >
+              Cancel
+            </button>
+          </div>
         </form>
       </div>
     </div>

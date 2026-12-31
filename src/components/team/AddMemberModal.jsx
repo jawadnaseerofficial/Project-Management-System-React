@@ -108,9 +108,9 @@ function AddMemberModal({ isOpen, onClose }) {
 
       setSubmitError(
         error.response?.data?.message ||
-        error.response?.data?.hint ||
-        error.message ||
-        "Failed to add team member."
+          error.response?.data?.hint ||
+          error.message ||
+          "Failed to add team member."
       );
     } finally {
       setIsUploading(false);
@@ -148,15 +148,15 @@ function AddMemberModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-white text-gray-900 rounded-xl shadow-lg p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-6">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl mx-auto my-auto rounded-xl bg-white p-6 text-gray-900 shadow-lg">
+        <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold">Add Team Member</h2>
 
           <button
             type="button"
             onClick={handleClose}
-            className="text-gray-500 hover:text-red-600"
+            className="text-gray-500 transition hover:text-red-600"
           >
             <X size={22} />
           </button>
@@ -164,51 +164,49 @@ function AddMemberModal({ isOpen, onClose }) {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block font-medium mb-1">Full Name</label>
+            <label className="mb-1 block font-medium">Full Name</label>
 
             <input
               {...register("name")}
               type="text"
               placeholder="Enter member name"
-              className="w-full border rounded-lg p-3"
+              className="w-full rounded-lg border border-gray-300 p-3 text-gray-900"
             />
 
             {errors.name && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="mt-1 text-sm text-red-500">
                 {errors.name.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block font-medium mb-1">Role</label>
+            <label className="mb-1 block font-medium">Role</label>
 
             <input
               {...register("role")}
               type="text"
               placeholder="e.g. Frontend Developer"
-              className="w-full border rounded-lg p-3"
+              className="w-full rounded-lg border border-gray-300 p-3 text-gray-900"
             />
 
             {errors.role && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="mt-1 text-sm text-red-500">
                 {errors.role.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block font-medium mb-2">
-              Profile Image
-            </label>
+            <label className="mb-1 block font-medium">Profile Image</label>
 
             <label
               htmlFor="member-image-file"
-              className="border-2 border-dashed border-gray-300 rounded-lg p-5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-blue-500 transition"
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-6 transition hover:border-purple-400 hover:bg-purple-50/40"
             >
-              <ImagePlus size={30} className="text-gray-500" />
+              <ImagePlus size={28} className="text-gray-500" />
 
-              <span className="font-medium text-sm">
+              <span className="text-sm font-medium text-gray-700">
                 Choose an image from your device
               </span>
 
@@ -226,15 +224,13 @@ function AddMemberModal({ isOpen, onClose }) {
             </label>
 
             {selectedFile && (
-              <p className="text-sm text-green-600 mt-2">
+              <p className="mt-2 text-sm text-green-600">
                 Selected: {selectedFile.name}
               </p>
             )}
 
             {fileError && (
-              <p className="text-red-500 text-sm mt-2">
-                {fileError}
-              </p>
+              <p className="mt-1 text-sm text-red-500">{fileError}</p>
             )}
 
             {preview && (
@@ -242,30 +238,25 @@ function AddMemberModal({ isOpen, onClose }) {
                 <img
                   src={preview}
                   alt="Profile preview"
-                  className="w-24 h-24 rounded-full object-cover border"
+                  className="h-24 w-24 rounded-full border border-gray-200 object-cover"
                 />
 
-                <span className="text-xs text-gray-500">
-                  Image Preview
-                </span>
+                <span className="text-xs text-gray-500">Image Preview</span>
               </div>
             )}
           </div>
 
           {submitError && (
-            <p className="text-red-500 text-sm">
-              {submitError}
-            </p>
+            <p className="text-sm text-red-500">{submitError}</p>
           )}
 
-          <div className="flex gap-3 pt-3">
+          <div className="flex flex-wrap gap-3 pt-3">
             <button
               type="submit"
               disabled={isUploading || createMember.isPending}
-              className="bg-card hover:bg-main text-white px-6 py-3 rounded-lg disabled:opacity-50 flex items-center gap-2"
+              className="flex items-center gap-2 rounded-lg bg-main px-6 py-3 text-white hover:bg-navigation disabled:opacity-50"
             >
               <Upload size={17} />
-
               {isUploading
                 ? "Uploading..."
                 : createMember.isPending
@@ -276,9 +267,17 @@ function AddMemberModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleReset}
-              className="bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-lg"
+              className="rounded-lg bg-gray-200 px-6 py-3 text-gray-900 hover:bg-gray-300"
             >
               Reset
+            </button>
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-lg border border-gray-300 bg-white px-6 py-3 text-gray-900 hover:bg-gray-100"
+            >
+              Cancel
             </button>
           </div>
         </form>

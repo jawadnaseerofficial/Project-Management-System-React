@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -111,9 +112,9 @@ function EditMemberModal({ member, onClose }) {
 
       setSubmitError(
         error.response?.data?.message ||
-        error.response?.data?.details ||
-        error.message ||
-        "Unable to update team member."
+          error.response?.data?.details ||
+          error.message ||
+          "Unable to update team member."
       );
     }
   };
@@ -131,76 +132,70 @@ function EditMemberModal({ member, onClose }) {
   if (!member) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-4">
-      <div className="bg-main text-white w-full max-w-lg rounded-xl border border-gray-600 shadow-xl p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-6">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl mx-auto my-auto rounded-xl bg-white p-6 text-gray-900 shadow-lg">
+        <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold">Edit Team Member</h2>
 
           <button
             type="button"
             onClick={handleClose}
             disabled={updateMember.isPending}
-            className="text-gray-300 hover:text-red-400"
+            className="text-gray-500 transition hover:text-red-600 disabled:opacity-50"
           >
             <X size={22} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block font-medium mb-2">
-              Full Name
-            </label>
+            <label className="mb-1 block font-medium">Full Name</label>
 
             <input
               {...register("name")}
               type="text"
               placeholder="Enter member name"
-              className="w-full bg-card border border-gray-600 rounded-lg p-3 text-white outline-none focus:border-blue-500"
+              className="w-full rounded-lg border border-gray-300 p-3 text-gray-900"
             />
 
             {errors.name && (
-              <p className="text-red-400 text-sm mt-1">
+              <p className="mt-1 text-sm text-red-500">
                 {errors.name.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block font-medium mb-2">
-              Role
-            </label>
+            <label className="mb-1 block font-medium">Role</label>
 
             <input
               {...register("role")}
               type="text"
               placeholder="e.g. Frontend Developer"
-              className="w-full bg-card border border-gray-600 rounded-lg p-3 text-white outline-none focus:border-blue-500"
+              className="w-full rounded-lg border border-gray-300 p-3 text-gray-900"
             />
 
             {errors.role && (
-              <p className="text-red-400 text-sm mt-1">
+              <p className="mt-1 text-sm text-red-500">
                 {errors.role.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block font-medium mb-2">
-              Profile Image
-            </label>
+            <label className="mb-1 block font-medium">Profile Image</label>
 
-            <div className="flex justify-center mb-4">
+            <div className="mb-4 flex justify-center">
               <img
                 src={preview || member.image || ""}
                 alt={member.name}
-                className={`w-24 h-24 rounded-full object-cover border-2 border-gray-600 ${
+                className={`h-24 w-24 rounded-full border-2 border-gray-200 object-cover ${
                   !preview && !member.image ? "hidden" : ""
                 }`}
               />
 
               {!preview && !member.image && (
-                <div className="w-24 h-24 rounded-full bg-gray-300 text-gray-800 flex items-center justify-center text-3xl font-bold">
+                <div className="flex h-24 w-24 items-center justify-center rounded-full bg-purple-100 text-3xl font-bold text-purple-700">
                   {member.name.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -208,15 +203,15 @@ function EditMemberModal({ member, onClose }) {
 
             <label
               htmlFor="edit-member-image"
-              className="border-2 border-dashed border-gray-500 rounded-lg p-5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-blue-500 transition"
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-6 transition hover:border-purple-400 hover:bg-purple-50/40"
             >
-              <ImagePlus size={28} className="text-gray-300" />
+              <ImagePlus size={28} className="text-gray-500" />
 
-              <span className="font-medium text-sm">
+              <span className="text-sm font-medium text-gray-700">
                 Choose a replacement image
               </span>
 
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-500">
                 Maximum file size: 5 MB
               </span>
 
@@ -230,41 +225,37 @@ function EditMemberModal({ member, onClose }) {
             </label>
 
             {selectedFile && (
-              <p className="text-green-400 text-sm mt-2">
+              <p className="mt-2 text-sm text-green-600">
                 Selected: {selectedFile.name}
               </p>
             )}
 
             {fileError && (
-              <p className="text-red-400 text-sm mt-2">
-                {fileError}
-              </p>
+              <p className="mt-1 text-sm text-red-500">{fileError}</p>
             )}
           </div>
 
           {submitError && (
-            <p className="text-red-400 text-sm">
-              {submitError}
-            </p>
+            <p className="text-sm text-red-500">{submitError}</p>
           )}
 
-          <div className="flex justify-end gap-3 pt-3">
+          <div className="flex flex-wrap gap-3 pt-3">
+            <button
+              type="submit"
+              disabled={updateMember.isPending}
+              className="flex items-center gap-2 rounded-lg bg-main px-6 py-3 text-white hover:bg-navigation disabled:opacity-50"
+            >
+              <Upload size={17} />
+              {updateMember.isPending ? "Saving..." : "Save Changes"}
+            </button>
+
             <button
               type="button"
               onClick={handleClose}
               disabled={updateMember.isPending}
-              className="px-5 py-3 rounded-lg bg-gray-600 hover:bg-gray-700 text-sm disabled:opacity-50"
+              className="rounded-lg bg-gray-200 px-6 py-3 text-gray-900 hover:bg-gray-300 disabled:opacity-50"
             >
               Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={updateMember.isPending}
-              className="px-5 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-sm disabled:opacity-50 flex items-center gap-2"
-            >
-              <Upload size={17} />
-              {updateMember.isPending ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>
